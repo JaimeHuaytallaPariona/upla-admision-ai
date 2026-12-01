@@ -9,6 +9,7 @@ from app import __version__
 from app.api import admin, chat, health, sessions, whatsapp
 from app.config import get_settings
 from app.db import SessionLocal, init_db
+from app.observability import PrometheusMiddleware, mount_metrics_endpoint
 from app.rag.store import bootstrap_index_if_empty
 
 logging.basicConfig(
@@ -55,6 +56,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# === Observabilidad (Eje 6) ===
+app.add_middleware(PrometheusMiddleware)
+mount_metrics_endpoint(app)   # expone GET /metrics
 
 prefix = settings.api_prefix
 app.include_router(health.router, prefix=prefix)

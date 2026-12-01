@@ -1,175 +1,241 @@
-# Arquitectura del Sistema
+# Arquitectura — Sistema Multiagente de Admisión UPLA v0.3
 
-Este documento describe la arquitectura técnica del Sistema Multiagente para la Gestión Dinámica del Proceso de Admisión UPLA. Para el diseño detallado del RAG (base de conocimiento), ver [`Diseno_RAG_Carga_Inicial.docx`](./Diseno_RAG_Carga_Inicial.docx).
+**Versión:** v0.3 (en desarrollo) · Día 1 de 5 · fundacional transversal
+**Autor:** Msc. Jaime A. Huaytalla Pariona
+**Última actualización:** 2026-12-01
 
-## 1. Vista de contenedores (C4 — nivel 2)
+Este documento es el **mapa maestro** del sistema. Describe los componentes principales, la estrategia de los 7 Ejes de v0.2, y el contrato **swap-ready** que los habilita a todos.
 
-```
-┌─────────────────┐     ┌──────────────────┐
-│   Postulante    │     │   Personal       │
-│   (web/mobile)  │     │   Oficina Admis. │
-└────────┬────────┘     └──────────┬───────┘
-         │                         │
-   HTTPS │                         │ HTTPS
-         ▼                         ▼
-   ┌───────────────────────────────────────┐
-   │       Next.js 14 (apps/web)           │
-   │   - Landing, Chat, Panel admin        │
-   └──────────────────┬────────────────────┘
-                      │ fetch (rewrite)
-                      ▼
-   ┌───────────────────────────────────────┐
-   │       FastAPI (apps/api)              │
-   │   - Orquestador + agentes             │
-   │   - Pipeline RAG                      │
-   │   - APIs de admin y WhatsApp          │
-   └────┬──────────────┬───────────┬───────┘
-        │              │           │
-        ▼              ▼           ▼
-   ┌────────┐   ┌────────────┐  ┌──────────────┐
-   │Postgres│   │ Anthropic  │  │  bge-m3      │
-   │pgvector│   │  / Ollama  │  │  (en API pod)│
-   └────────┘   └────────────┘  └──────────────┘
-```
+---
 
-## 2. Flujo de un turno conversacional
+## 1. Visión de 30 segundos
+
+Un asistente conversacional multi-agente para la Oficina de Admisión UPLA. Responde a postulantes (web + WhatsApp) con citas verificables del Reglamento y del SGC. Se conecta — vía adapters desacoplados — a los servicios reales de la Oficina (auth, mensajería, OCR, pagos, CRM) cuando estos estén habilitados institucionalmente.
+
+En v0.3 (este release), los adapters se entregan en modo **stub-ready**: la lógica de negocio y la UI están completas, los contratos están firmados, y el swap a servicios reales es un cambio de configuración, no de código.
+
+---
+
+## 2. Vista de alto nivel
 
 ```
-Mensaje del postulante
-        │
-        ▼
-POST /api/v1/chat ───► Cargar sesión (o crear) ───► Persistir mensaje
-        │
-        ▼
-¿Hay flujo de inscripción en curso?
-    ├── Sí ──► InscriptionAgent continúa
-    │
-    └── No ──► ¿Hay awaiting='dni'?
-               ├── Sí ──► ResultsAgent continúa
-               │
-               └── No ──► Clasificar intención (heurística + LLM fallback)
-                           │
-                           ▼
-                        Routing a agente especializado:
-                          greeting / rag / exam / inscription /
-                          results / matricula / handoff
-                           │
-                           ▼
-                        Agente ejecuta:
-                          - (opcional) retrieve chunks de pgvector
-                          - construir prompt
-                          - invocar LLM (claude / ollama)
-                           │
-                           ▼
-                        Resultado + citations + confidence + state_update
-                           │
-                           ▼
-                        Persistir respuesta + actualizar fase/intent
-                           │
-                           ▼
-                        ChatResponse (JSON) → frontend
+┌─────────────────────────────────────────────────────────────────────┐
+│                        CANALES DE ENTRADA                           │
+│  ┌──────────────┐   ┌───────────────┐   ┌──────────────────────┐    │
+│  │   Web chat   │   │   WhatsApp    │   │   Panel administrativo│    │
+│  │  (Next.js)   │   │  (webhook)    │   │        (Next.js)      │    │
+│  └──────┬───────┘   └───────┬───────┘   └──────────┬───────────┘    │
+└─────────┼───────────────────┼──────────────────────┼────────────────┘
+          │                   │                      │
+          └─────────┬─────────┴──────────────────────┘
+                    │
+          ┌─────────▼──────────┐
+          │   AUTH MIDDLEWARE  │ ← Eje 2 (SSO + roles + sensitivity filter)
+          └─────────┬──────────┘
+                    │
+          ┌─────────▼──────────┐
+          │    ORQUESTADOR     │ ← intent_router (heurística + LLM fallback)
+          └─────────┬──────────┘
+                    │
+      ┌─────────────┼─────────────────┬────────────┬──────────────┐
+      │             │                 │            │              │
+┌─────▼─────┐ ┌─────▼─────┐   ┌───────▼────┐ ┌─────▼─────┐  ┌─────▼─────┐
+│ greeting  │ │    rag    │   │ inscription│ │  results  │  │  handoff  │
+└───────────┘ └─────┬─────┘   └─────┬──────┘ └─────┬─────┘  └───────────┘
+                    │               │              │
+              ┌─────▼──────┐  ┌─────▼──────┐ ┌─────▼──────┐
+              │ Retriever  │  │ DataSource │ │ DataSource │
+              │ (pgvector) │  │  (adapter) │ │  (adapter) │
+              └────────────┘  └─────┬──────┘ └─────┬──────┘
+                                    │              │
+                       ┌────────────┴──────────────┴────────┐
+                       │     ADAPTERS (swap-ready)          │
+                       │  Auth · Messaging · OCR · Payment  │
+                       │  DataSource                        │
+                       └────────────┬───────────────────────┘
+                                    │
+                       ┌────────────▼─────────────┐
+                       │   STUB o REAL (por env)  │
+                       │   - Mock servicios dev   │
+                       │   - Entra-ID / Google    │
+                       │   - Meta Business API    │
+                       │   - AWS/Azure/GCP OCR    │
+                       │   - BBVA/BCP API         │
+                       │   - CRM admisión UPLA    │
+                       └──────────────────────────┘
+
+         ┌──────────────── OBSERVABILIDAD ────────────────────┐
+         │  Prometheus (métricas) · Grafana (dashboards)      │
+         │  Loki (logs) opcional · Alerts (día 5)             │
+         └────────────────────────────────────────────────────┘
 ```
 
-## 3. Modelo de datos
+---
 
-```
-sessions                     messages
-─────────                    ────────
-id (uuid)        ◄──────────── session_id
-channel                       id
-identity_level                role (user|assistant|system)
-dni                           content
-postulante_data               agent
-current_phase                 citations (JSON)
-current_intent                confidence
-state (JSON)                  created_at
-created_at
-updated_at                    observations
-                              ────────────
-inscripciones                 id
-─────────────                 session_id
-id                            query
-session_id                    reason (low_conf|user_req|out_of_scope)
-codigo_inscripcion            status (pending|in_review|resolved)
-dni, nombres, apellidos       assigned_to, resolution
-email, telefono               created_at, resolved_at
-modalidad, carrera, canal
-estado                        kb_chunks
-created_at                    ─────────
-                              id (string)
-                              text
-                              embedding vector(1024)
-                              metadata (JSONB)
-                              content_hash
-                              indexed_at
-```
+## 3. El contrato swap-ready
 
-## 4. Decisiones arquitectónicas
+Todo servicio externo se declara como **interfaz abstracta** en `apps/api/app/adapters/base.py`. Hay 5 interfaces:
 
-### 4.1 Por qué máquina de estados en lugar de LangGraph
+| Interfaz            | Para qué                                    | Implementación stub (v0.3) | Implementación real (post-v0.3)              |
+|---------------------|---------------------------------------------|----------------------------|----------------------------------------------|
+| `AuthAdapter`       | Autenticación de usuarios + roles           | `StubAuthAdapter` con 3 usuarios hardcodeados | OIDC (Entra ID, Google Workspace, Keycloak) |
+| `MessagingAdapter`  | Envío de mensajes (WhatsApp, Email, SMS)    | `StubMessagingAdapter` que loguea           | Meta Business API, SendGrid, Twilio          |
+| `OCRAdapter`        | Extracción de datos de documentos          | `StubOCRAdapter` con reglas regex sobre nombre de archivo | AWS Textract, Azure Document Intelligence, Google Vision |
+| `PaymentAdapter`    | Validación y conciliación de pagos          | `StubPaymentAdapter` con mock de transacciones | BCP API, BBVA API, Caja UPLA                 |
+| `DataSourceAdapter` | Acceso a datos operativos (postulantes, resultados) | `SyntheticDataSource` generado por `apps/data-gen` | CRM / BD de admisión UPLA                   |
 
-LangGraph aporta orquestación declarativa pero añade ~100 MB de dependencias y una capa de abstracción que complica debugging. Para un prototipo con 7 agentes, una máquina de estados en Python puro es más auditable y mantenible — se lee de arriba hacia abajo en `orchestrator.py`.
+**El swap es en configuración, no en código**: el archivo `apps/api/app/config/adapters.yaml` mapea cada interfaz a su implementación activa. Cambiar `auth: stub` por `auth: azure_ad` (y añadir las credenciales en variables de entorno) habilita el servicio real sin tocar ni una línea de lógica de agentes.
 
-### 4.2 Por qué embeddings locales
+---
 
-- Zero dependencia externa en producción.
-- bge-m3 es multilingüe y específicamente fuerte en español.
-- 1024d encaja cómodamente en pgvector con HNSW.
-- Alternativa (OpenAI text-embedding-3-small) queda documentada en `rag-kb/README.md`.
+## 4. Los 7 Ejes de v0.2 — alcance de v0.3
 
-### 4.3 Por qué pgvector y no Qdrant
+### Eje 1 — Grounding institucional completo ✅ (mergeado v0.2.0-eje1)
+- 14 fichas SGC + 36 indicadores + 18 riesgos AMFE indexados
+- CI `rag-eval` activo con umbrales enforcados
 
-- La UPLA probablemente ya opera PostgreSQL; agregar `CREATE EXTENSION vector` es un cambio menor.
-- 117 chunks iniciales y proyección de ~2000 no justifican un vector-store dedicado.
-- JSONB nativo para los filtros categóricos sin ORM adicional.
-- Migración a Qdrant queda abierta si la escala lo exige (>500k chunks).
+### Eje 2 — SSO + autorización por roles (Día 2 de v0.3)
+- `AuthAdapter` con 3 roles: postulante · staff · admin
+- Middleware que extrae identidad y propaga a los agentes
+- Filtros de `sensitivity` activados (desbloquea los chunks AMFE para staff/admin)
+- Panel admin diferenciado por rol
+- Entregado como **stub-ready**: mock OIDC provider local; adapters reales (Entra ID, Google) documentados para activación posterior
 
-### 4.4 Por qué dos niveles de identidad
+### Eje 3 — WhatsApp Business productivo (Día 3 de v0.3)
+- Endpoint webhook con validación de firma Meta
+- Parser bidireccional de mensajes (texto, media, quick replies)
+- `MessagingAdapter.send_whatsapp()` con stub (loguea) y adapter real (Meta Graph API) documentado
+- Rate limiting y estado de conversación por teléfono
+- Entregado como **stub-ready**: webhook funcional, mock de Meta; conectar cuenta real es cambio de config
 
-- **Anónimo** — el 80% de consultas (información general) no requiere autenticación; obligar reduce conversión.
-- **Autenticado** (DNI validado) — operaciones que tocan datos del postulante (resultados, estado de inscripción).
-- Alinea con Ley N.° 29733: minimización de datos recolectados.
+### Eje 4 — Retriever multilingüe + reranker (Día 3 de v0.3)
+- Migración del embedder: `BAAI/bge-small-en-v1.5` (384d, EN) → `BAAI/bge-m3` (1024d, multilingüe)
+- Añade reranker `BAAI/bge-reranker-v2-m3` sobre top-20 → top-5 final
+- Re-baseline completo sobre el golden set v0.2 (102 queries)
+- Nuevo CI `rag-eval` con umbrales elevados (esperable +10-15pp en Hit rate)
 
-### 4.5 Por qué citación obligatoria en el prompt
+### Eje 5 — OCR de DNI (Día 4 de v0.3)
+- `OCRAdapter` con 3 implementaciones:
+  - `StubOCRAdapter` (regex sobre filename, para dev)
+  - `MockOCRAdapter` (devuelve data sintética predefinida)
+  - Adapters reales (Textract/Azure DocIntel/Vision) **documentados pero no activados**
+- Generador de imágenes sintéticas de DNI peruano
+- Endpoint `POST /api/v1/ocr/dni` con validación de campos extraídos
+- Entregado como **stub-ready**
 
-- Blindaje contra alucinación.
-- Trazabilidad para auditoría (SGC — Fase 3 pide verificabilidad).
-- La Oficina de Admisión puede defender cada respuesta del sistema con el artículo del Reglamento.
+### Eje 6 — Observabilidad (Día 1 + consolidación Día 5)
+- Prometheus instrumentado en TODOS los agentes y endpoints (Día 1)
+- Grafana con 4 dashboards:
+  - **Operacional**: request rate, error rate, latency p50/p95/p99 por endpoint
+  - **Calidad RAG**: hit rate, recall, MRR, citation match live
+  - **Embudo**: inscripciones por etapa, drop-off, tiempos promedio
+  - **Agentes**: invocaciones por agente, tasa de handoff, intents más frecuentes
+- Alerting: definido pero no activado (stub-ready; se activa post-v0.3 con canales reales)
 
-## 5. Seguridad y privacidad
+### Eje 7 — Analytics + UX refinada (Día 4 de v0.3)
+- Panel admin extendido con analytics del embudo (conversión por etapa, drop-offs, tiempos)
+- Refinamientos UX: modo oscuro, accesibilidad A11Y básica (contraste, keyboard nav, ARIA labels)
+- Filtros de analytics por fecha, modalidad, canal, carrera
 
-- Secretos (`ANTHROPIC_API_KEY`, `JWT_SECRET`) viven solo en `.env`, nunca en el repo.
-- CORS limitado a `localhost:3000` y `web:3000` en dev; configurable en prod.
-- DNI del postulante se almacena hasheado en el logging (pendiente, v0.3).
-- Alineación Ley 29733:
-  - Minimización — solo se pide el dato necesario para la operación en curso.
-  - Finalidad — cada captura va acompañada de propósito explícito.
-  - Derechos ARCO — el postulante puede pedir eliminación vía Oficina de Admisión.
+---
 
-## 6. Observabilidad
+## 5. Feature flags
 
-- `/api/v1/info` expone versión, LLM activo, conteo de chunks.
-- Panel `/panel` consulta métricas cada 10s.
-- Cada mensaje del asistente persiste `confidence`, `agent` y `citations` para análisis.
-- Observaciones (consultas con baja confianza, derivaciones explícitas, fuera de ámbito) van a una bandeja consultable por la Oficina.
+Todos los componentes nuevos de v0.3 se activan/desactivan por feature flag, definidos en `apps/api/app/config/features.py` y documentados en `apps/api/app/config/features.yaml`. Esto permite:
 
-## 7. Despliegue
+- Mergear código sin que el comportamiento cambie en producción hasta que se habilite explícitamente
+- Rollback instantáneo (bajar un flag en vez de revertir código)
+- A/B testing cuando se tenga tráfico real
 
-El prototipo corre en Docker Compose. Para producción UPLA:
+Flags definidos:
 
-| Servicio | Opción recomendada |
-|---|---|
-| API | Kubernetes o VM con systemd + uvicorn workers |
-| Web | Vercel, Netlify o mismo K8s con Next.js standalone |
-| Postgres | Managed (RDS, Azure, DO) o on-prem UPLA con backup diario |
-| LLM | Ollama self-hosted en servidor GPU UPLA (reduce costo y mantiene datos dentro) |
-| Monitoring | Prometheus + Grafana o Datadog |
+| Flag                           | Default | Qué habilita                                    |
+|--------------------------------|---------|-------------------------------------------------|
+| `eje2.sso.enabled`             | `false` | Auth middleware y filtros por rol               |
+| `eje3.whatsapp.webhook.enabled`| `false` | Endpoint webhook de WhatsApp                    |
+| `eje4.reranker.enabled`        | `false` | Reranker cross-encoder sobre resultados top-20  |
+| `eje5.ocr.enabled`             | `false` | Endpoint de OCR                                 |
+| `eje6.observability.enabled`   | `true`  | Instrumentación Prometheus (seguro por default) |
+| `eje7.admin.analytics.enabled` | `false` | Panel de analytics en admin                     |
+| `eje7.ux.darkmode.enabled`     | `true`  | Modo oscuro en el frontend                      |
 
-## 8. Referencias
+---
 
-- [Next.js App Router](https://nextjs.org/docs/app)
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [pgvector](https://github.com/pgvector/pgvector)
-- [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3)
-- [Anthropic Claude API](https://docs.anthropic.com/)
-- [Ollama](https://ollama.ai/)
+## 6. Data sintética
+
+Ubicada en `apps/data-gen/`. Diseñada para:
+
+- **Reproducible**: todos los generadores aceptan una semilla fija
+- **Escalable**: configurable en volumen (5k, 50k, 500k registros)
+- **Plausible**: distribuciones calibradas sobre lo que sabemos del ecosistema UPLA Junín
+- **Segura**: DNIs en rango 99XXXXXX (fuera de RENIEC real), nombres combinados de listas seguras sin corresponder a personas reales, teléfonos con prefijo 999-999, emails `@test.synthetic.upla.local` (dominio ficticio)
+
+Generadores incluidos:
+
+- `postulantes.py` — 5000 perfiles con edad, sexo, carrera, modalidad, canal correspondiente
+- `inscripciones.py` — flujos completos con tiempos, estados, errores (algunos propositalmente incompletos para probar validaciones)
+- `pagos.py` — transacciones con N° operación bancaria sintético (BBCP-, BBVA-, SCB-, BNP-), fechas, montos
+- `interacciones_chat.py` — conversaciones sintéticas con los 7 agentes (usadas en tests y para precargar el dashboard de embudo)
+
+---
+
+## 7. Observabilidad — métricas instrumentadas
+
+En `apps/api/app/observability/metrics.py`. Convenciones estándar Prometheus:
+
+| Nombre                             | Tipo       | Labels                               | Qué mide |
+|------------------------------------|------------|--------------------------------------|----------|
+| `http_requests_total`              | Counter    | method, path, status                 | Requests totales por endpoint |
+| `http_request_duration_seconds`    | Histogram  | method, path                         | Latencia por endpoint |
+| `agent_invocations_total`          | Counter    | agent, intent                        | Invocaciones por agente especializado |
+| `agent_duration_seconds`           | Histogram  | agent                                | Tiempo de respuesta por agente |
+| `rag_retrieval_duration_seconds`   | Histogram  | source_type                          | Tiempo de recuperación vectorial |
+| `rag_chunks_retrieved`             | Histogram  | source_type                          | Cuántos chunks recupera por query |
+| `llm_duration_seconds`             | Histogram  | model, operation                     | Tiempo de respuesta del LLM |
+| `llm_tokens_total`                 | Counter    | model, operation, direction          | Tokens consumidos/generados |
+| `handoff_total`                    | Counter    | reason                               | Derivaciones a humano |
+| `intent_classifications_total`     | Counter    | intent, mechanism                    | Clasificaciones (heurística vs LLM) |
+| `embudo_stage_transitions_total`   | Counter    | from_stage, to_stage                 | Transiciones del embudo de admisión |
+
+Endpoint expuesto en `GET /metrics` (standard Prometheus format).
+
+---
+
+## 8. Criterios de aceptación v0.3
+
+Para que v0.3 se considere **completada**:
+
+1. ✅ Los 7 Ejes tienen adapters definidos y al menos stub funcional
+2. ✅ `docker compose up -d` levanta el stack completo (api + web + postgres + prometheus + grafana) sin error
+3. ✅ Todos los tests pasan en CI (unitarios + integración + rag-eval)
+4. ✅ Al menos 2 dashboards de Grafana muestran datos en vivo (poblados por tráfico sintético)
+5. ✅ El flujo end-to-end del postulante (saludo → inscripción → confirmación) funciona en el frontend
+6. ✅ Panel admin diferencia contenido por rol (postulante vs. staff vs. admin)
+7. ✅ Documentación `ARCHITECTURE.md` + `README_DIA{N}.md` completa
+8. ✅ Release `v0.3.0` taggeado con changelog consolidado
+
+---
+
+## 9. Qué queda post-v0.3 (explícitamente diferido)
+
+Para que la Oficina sepa qué pedir cuando quiera pasar a producción real:
+
+- **Activación de WhatsApp Business** (gestión 2-4 semanas con Meta, requiere documentación institucional)
+- **Activación de SSO institucional** (decisión y configuración por Oficina de Informática UPLA)
+- **Contrato de servicio OCR** (decisión de proveedor — AWS/Azure/Google — por la Oficina)
+- **Integración con BD real del CRM de admisión**
+- **Integración con APIs de Caja/Tesorería UPLA para conciliación automática de pagos**
+- **Carga de línea base real de los 11 indicadores de procesos misionales del SGC**
+- **Definición de códigos del Plan Estratégico 2024-2028** para vincular procesos
+- **Plan de pruebas con postulantes reales** (post-sign-off institucional)
+- **Políticas de privacidad y consentimiento** (adaptadas a Ley N.° 29733)
+- **Backup y disaster recovery** (depende de hosting final — on-prem UPLA vs. cloud)
+
+---
+
+**Referencias:**
+- Reglamento General de Admisión UPLA — Res. 311-2025-CU-UPLA
+- SGC-FC-PADM v02 (14 fichas), SGC-IND-PADM v02 (36 indicadores), SGC-GDR-PADM-01 v02 (18 riesgos AMFE)
+- Informe Final Fase 3 — J&G Multiservicios Int. (10/11/2026)
+- Norma Técnica N.° 002-2025-PCM-SGP
+- Ley N.° 29733 (Protección de Datos Personales)

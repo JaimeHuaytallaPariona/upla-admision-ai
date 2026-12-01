@@ -1,0 +1,2 @@
+# Los generadores sinteticos solo usan stdlib de Python 3.11+.
+# Este archivo existe por convencion; esta vacio intencionalmente.

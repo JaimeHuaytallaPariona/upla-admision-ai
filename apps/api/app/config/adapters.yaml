@@ -1,0 +1,30 @@
+# Mapeo de interfaces -> implementaciones concretas.
+# Cada entrada: { impl: "<key del registry en factory.py>", config: { ... } }
+#
+# Para cambiar a implementacion real post-v0.3:
+#   1. Registrar la clase en _<X>_REGISTRY en factory.py
+#   2. Cambiar `impl` aqui al key correspondiente
+#   3. Proveer credenciales por env vars (documentadas en cada adapter)
+#   4. Reiniciar el servicio
+
+auth:
+  impl: stub
+  config: {}
+
+messaging:
+  impl: stub_whatsapp
+  config: {}
+
+ocr:
+  impl: stub
+  config: {}
+
+payment:
+  impl: stub
+  config: {}
+
+datasource:
+  impl: synthetic
+  config:
+    # data_dir opcional: por default usa apps/data-gen/output/
+    # data_dir: /path/custom
