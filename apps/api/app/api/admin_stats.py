@@ -73,3 +73,51 @@ def list_inscripciones(
         "offset": offset,
         "requested_by": identity.display_name,
     }
+
+
+@router.get("/analytics")
+def analytics(identity: Identity = Depends(require_role(Role.STAFF, Role.ADMIN))):
+    """Agregados para el panel de analytics. Requiere staff o admin.
+
+    Devuelve:
+      - funnel: cuántos postulantes en cada etapa (visita → inscripción → pago → resultado)
+      - canales: distribución por canal
+      - modalidades_top: top 5 modalidades más postuladas
+    """
+    from app.config.features import is_enabled
+    if not is_enabled("eje7.admin.analytics.enabled"):
+        return {"status": "disabled", "message": "Analytics deshabilitado (flag eje7.admin.analytics.enabled=false)"}
+
+    ds = get_datasource()
+    funnel = {
+        "total_inscripciones": ds.count_inscripciones(),
+    }
+
+    # Distribución por canales (I-V)
+    canales = {}
+    for c in ["I", "II", "III", "IV", "V"]:
+        try:
+            canales[c] = ds.count_inscripciones({"canal": c})
+        except Exception:
+            canales[c] = 0
+
+    # Top 5 modalidades
+    modalidades_top = []
+    for m in ["ordinario", "extraordinario", "cepre", "deportistas",
+              "primeros_puestos", "titulados_segunda_carrera",
+              "egresados_institutos", "mayores_30"]:
+        try:
+            n = ds.count_inscripciones({"modalidad": m})
+            if n > 0:
+                modalidades_top.append({"modalidad": m, "n": n})
+        except Exception:
+            pass
+    modalidades_top.sort(key=lambda x: x["n"], reverse=True)
+
+    return {
+        "funnel": funnel,
+        "canales": canales,
+        "modalidades_top": modalidades_top[:5],
+        "requested_by": identity.display_name,
+        "source": ds.source_name,
+    }

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import random
 import string
 import threading
@@ -23,7 +24,11 @@ from app.adapters.base import DataSourceAdapter
 
 log = logging.getLogger(__name__)
 
-_DATA_DIR = Path(__file__).resolve().parents[4] / "data-gen" / "output"
+# Prioridad: env var > ruta relativa al código (dev local) > fallback común
+_DATA_DIR = Path(
+    os.getenv("SYNTHETIC_DATA_DIR")
+    or str(Path(__file__).resolve().parents[4] / "data-gen" / "output")
+)
 _LOCK = threading.Lock()
 
 

@@ -1,0 +1,59 @@
+# Reglas de alertas para UPLA Admisión AI
+# Cargadas por prometheus.yml via rule_files
+
+groups:
+  - name: upla_slo
+    interval: 30s
+    rules:
+      - alert: HighErrorRate5xx
+        expr: |
+          (
+            sum(rate(upla_http_requests_total{status=~"5.."}[5m]))
+            /
+            sum(rate(upla_http_requests_total[5m]))
+          ) > 0.01
+        for: 5m
+        labels:
+          severity: warning
+          project: upla-admision-ai
+        annotations:
+          summary: "Tasa de errores 5xx > 1% en últimos 5m"
+          description: "El backend está devolviendo >1% de respuestas 5xx. Revisar logs."
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(upla_http_request_duration_seconds_bucket[5m]))
+          ) > 2.0
+        for: 5m
+        labels:
+          severity: warning
+          project: upla-admision-ai
+        annotations:
+          summary: "p95 de latencia > 2s en últimos 5m"
+          description: "El backend tiene latencia p95 > 2000ms. Revisar embedder/LLM/retriever."
+
+      - alert: APIDown
+        expr: up{job="upla-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          project: upla-admision-ai
+        annotations:
+          summary: "API UPLA caída"
+          description: "El target upla-api no responde a Prometheus hace 1 min."
+
+      - alert: HandoffRateHigh
+        expr: |
+          (
+            sum(rate(upla_handoff_total[10m]))
+            /
+            sum(rate(upla_agent_invocations_total[10m]))
+          ) > 0.20
+        for: 10m
+        labels:
+          severity: info
+          project: upla-admision-ai
+        annotations:
+          summary: "Tasa de handoff a humano > 20% en últimos 10m"
+          description: "Más del 20% de las interacciones están derivándose a asesor. Revisar intents sin cobertura."
