@@ -12,8 +12,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timedelta
-from typing import Optional
+from datetime import datetime
 
 from app.adapters.base import PaymentAdapter, PaymentValidation
 
