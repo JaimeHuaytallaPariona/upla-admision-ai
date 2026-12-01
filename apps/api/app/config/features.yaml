@@ -5,7 +5,7 @@
 
 eje2:
   sso:
-    enabled: false              # Auth middleware + filtros por rol
+    enabled: true              # Auth middleware + filtros por rol
     stub_login_ui: true         # Muestra formulario de login stub en el frontend
   roles:
     enforce_sensitivity: true   # Si true, aplica filtros sensitivity contra identidad
