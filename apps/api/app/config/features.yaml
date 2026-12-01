@@ -1,0 +1,48 @@
+# Feature flags — v0.3
+#
+# Override por env: FLAG_EJE2_SSO_ENABLED=true (p.ej.) sobreescribe el YAML.
+# Default fail-closed: si un flag no existe aqui, is_enabled() devuelve False.
+
+eje2:
+  sso:
+    enabled: false              # Auth middleware + filtros por rol
+    stub_login_ui: true         # Muestra formulario de login stub en el frontend
+  roles:
+    enforce_sensitivity: true   # Si true, aplica filtros sensitivity contra identidad
+
+eje3:
+  whatsapp:
+    webhook:
+      enabled: false            # Endpoint POST /api/v1/webhooks/whatsapp
+    send:
+      enabled: false            # Permite al backend enviar mensajes salientes
+
+eje4:
+  reranker:
+    enabled: false              # Reranker cross-encoder sobre top-20
+    top_k_retrieve: 20          # Cuantos candidatos pedir antes del rerank
+    top_k_final: 5              # Cuantos entregar al LLM despues del rerank
+  multilingual_embedder:
+    enabled: false              # Usa bge-m3 en vez de bge-small
+
+eje5:
+  ocr:
+    enabled: false              # Endpoint POST /api/v1/ocr/dni
+    max_image_size_mb: 10
+
+eje6:
+  observability:
+    enabled: true               # Instrumentacion Prometheus (seguro por default)
+    expose_metrics_endpoint: true
+    include_request_path_in_labels: true
+
+eje7:
+  admin:
+    analytics:
+      enabled: false            # Panel de analytics en admin
+      cohort_depth_days: 90
+  ux:
+    darkmode:
+      enabled: true
+    a11y_strict:
+      enabled: false            # Activa checks adicionales de A11Y en runtime

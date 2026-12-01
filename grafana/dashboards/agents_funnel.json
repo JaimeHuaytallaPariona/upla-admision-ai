@@ -1,0 +1,67 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 20 } } },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "showLegend": true, "placement": "right" } },
+      "targets": [
+        { "expr": "sum by (intent) (increase(upla_intent_classifications_total[5m]))", "legendFormat": "{{intent}}", "refId": "A" }
+      ],
+      "title": "Intents detectados (acumulado 5m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 70 } } },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "legend": { "showLegend": true, "placement": "bottom" } },
+      "targets": [
+        { "expr": "sum by (mechanism) (rate(upla_intent_classifications_total[5m]))", "legendFormat": "{{mechanism}}", "refId": "A" }
+      ],
+      "title": "Mecanismo de clasificacion (heuristic vs LLM)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line" } } },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 10 },
+      "id": 3,
+      "options": { "legend": { "showLegend": true, "placement": "right" } },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, agent) (rate(upla_agent_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{agent}}", "refId": "A" }
+      ],
+      "title": "Latencia p95 por agente",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 15 } ] } } },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 10 },
+      "id": 4,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "100 * sum(rate(upla_handoff_total[10m])) / sum(rate(upla_agent_invocations_total[10m]))", "refId": "A" }
+      ],
+      "title": "Tasa de handoff a humano (%)",
+      "type": "stat"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["upla", "agents", "funnel"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "UPLA Admision — Agentes & Embudo",
+  "uid": "upla-agents-funnel",
+  "version": 1
+}
