@@ -13,9 +13,9 @@ eje2:
 eje3:
   whatsapp:
     webhook:
-      enabled: false            # Endpoint POST /api/v1/webhooks/whatsapp
+      enabled: true             # Endpoint POST /api/v1/webhooks/whatsapp
     send:
-      enabled: false            # Permite al backend enviar mensajes salientes
+      enabled: true             # Permite al backend enviar mensajes salientes
 
 eje4:
   reranker:
