@@ -19,7 +19,7 @@ eje3:
 
 eje4:
   reranker:
-    enabled: false              # Reranker cross-encoder sobre top-20
+    enabled: true               # Reranker cross-encoder sobre top-20
     top_k_retrieve: 20          # Cuantos candidatos pedir antes del rerank
     top_k_final: 5              # Cuantos entregar al LLM despues del rerank
   multilingual_embedder:
