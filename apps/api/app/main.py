@@ -6,9 +6,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import admin, chat, health, sessions, whatsapp
+from app.api import admin, admin_stats, auth, chat, health, sessions, whatsapp
 from app.config import get_settings
 from app.db import SessionLocal, init_db
+from app.middleware import AuthMiddleware
 from app.observability import PrometheusMiddleware, mount_metrics_endpoint
 from app.rag.store import bootstrap_index_if_empty
 
@@ -57,6 +58,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# === Autenticacion (Eje 2) — extrae Identity del JWT ===
+app.add_middleware(AuthMiddleware)
+
 # === Observabilidad (Eje 6) ===
 app.add_middleware(PrometheusMiddleware)
 mount_metrics_endpoint(app)   # expone GET /metrics
@@ -67,6 +71,8 @@ app.include_router(chat.router, prefix=prefix)
 app.include_router(sessions.router, prefix=prefix)
 app.include_router(admin.router, prefix=prefix)
 app.include_router(whatsapp.router, prefix=prefix)
+app.include_router(auth.router, prefix=prefix)                # Eje 2: login/logout/refresh/me
+app.include_router(admin_stats.router, prefix=prefix)         # Eje 2: panel admin
 
 
 @app.get("/")
