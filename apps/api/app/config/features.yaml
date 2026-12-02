@@ -37,6 +37,12 @@ eje6:
     enabled: true               # Instrumentacion Prometheus (seguro por default)
     expose_metrics_endpoint: true
     include_request_path_in_labels: true
+    pii_scrubbing:
+      enabled: true             # Adenda 5: redacta DNI/email/phone en logs
+  rate_limit:
+    enabled: true               # Adenda 5: token bucket por user/IP
+    per_minute: 30              # Capacidad sostenida por minuto
+    burst: 5                    # Burst inicial reducido para visibilidad (ajustar en prod)
 
 eje7:
   admin:

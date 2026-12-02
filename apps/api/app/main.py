@@ -9,7 +9,8 @@ from app import __version__
 from app.api import admin, admin_stats, auth, chat, health, ocr, sessions, whatsapp
 from app.config import get_settings
 from app.db import SessionLocal, init_db
-from app.middleware import AuthMiddleware, RequestIdMiddleware
+from app.middleware import AuthMiddleware, RateLimitMiddleware, RequestIdMiddleware
+from app.observability.pii_filter import install_pii_filter
 from app.observability import PrometheusMiddleware, mount_metrics_endpoint
 from app.rag.store import bootstrap_index_if_empty
 
@@ -18,6 +19,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 log = logging.getLogger(__name__)
+install_pii_filter()  # Adenda 5: redactar PII en todos los logs
 settings = get_settings()
 
 
@@ -63,6 +65,9 @@ app.add_middleware(
 
 # === Autenticacion (Eje 2) — extrae Identity del JWT ===
 app.add_middleware(AuthMiddleware)
+
+# === Rate limiting (Eje 6 Adenda 5) — token bucket por user/IP ===
+app.add_middleware(RateLimitMiddleware)
 
 # === Observabilidad (Eje 6) ===
 app.add_middleware(PrometheusMiddleware)
