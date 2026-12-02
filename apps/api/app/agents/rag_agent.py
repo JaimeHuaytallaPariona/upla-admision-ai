@@ -4,6 +4,8 @@ import re
 from sqlalchemy.orm import Session
 
 from app.agents.prompts import SYSTEM_RAG
+from app.agents.summarizer import get_or_build_summary, inject_summary_into_messages
+from app.config.features import is_enabled
 from app.llm import get_llm
 from app.rag.retriever import Retriever, format_context
 
@@ -61,7 +63,13 @@ class RAGAgent:
         self.retriever = Retriever(db)
         self.llm = get_llm()
 
-    def run(self, user_message: str, history: list[dict], sensitivity_max: str = "public") -> dict:
+    def run(
+        self,
+        user_message: str,
+        history: list[dict],
+        sensitivity_max: str = "public",
+        session_state: dict | None = None,
+    ) -> dict:
         modalidad = detect_modalidad(user_message)
         canal = detect_canal(user_message)
 
@@ -84,6 +92,12 @@ class RAGAgent:
                 ),
             }
         ]
+
+        # Inyectar summary de la conversación larga si está habilitado
+        if session_state is not None and is_enabled("eje7.conversation_memory.enabled"):
+            summary, _new_state = get_or_build_summary(history, session_state, self.llm)
+            if summary:
+                prompt_messages = inject_summary_into_messages(summary, prompt_messages)
 
         reply = self.llm.complete(system=SYSTEM_RAG, messages=prompt_messages, max_tokens=600)
 
@@ -113,6 +127,7 @@ class RAGAgent:
         user_message: str,
         history: list[dict],
         sensitivity_max: str = "public",
+        session_state: dict | None = None,
     ):
         """Yields eventos: {"type": "start"|"chunk"|"done", ...}.
 
@@ -160,6 +175,12 @@ class RAGAgent:
                 ),
             }
         ]
+
+        # Inyectar summary de la conversación larga si está habilitado
+        if session_state is not None and is_enabled("eje7.conversation_memory.enabled"):
+            summary, _new_state = get_or_build_summary(history, session_state, self.llm)
+            if summary:
+                prompt_messages = inject_summary_into_messages(summary, prompt_messages)
 
         full_reply = ""
         try:

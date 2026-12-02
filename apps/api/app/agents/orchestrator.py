@@ -11,7 +11,9 @@ from app.agents.intent_router import classify, intent_to_agent
 from app.agents.matricula_agent import MatriculaAgent
 from app.agents.rag_agent import RAGAgent
 from app.adapters.base import Identity
+from app.agents.clarification_agent import build_clarification_response, should_clarify
 from app.agents.results_agent import ResultsAgent
+from app.config.features import is_enabled
 from app.observability import metrics as M
 from app.rag.sensitivity import max_sensitivity
 
@@ -75,6 +77,16 @@ class Orchestrator:
         log.info(f"Intent clasificado: {intent} ({confidence:.2f} via {mechanism})")
         M.intent_classifications.labels(intent=intent, mechanism=mechanism).inc()
 
+        # Clarification agent: si query es ambigua, preguntar antes de ir al RAG
+        if is_enabled("eje7.clarification.enabled") and should_clarify(user_message, confidence):
+            log.info("Clarification agent disparado (query ambigua)")
+            M.agent_invocations.labels(agent="clarification", intent=intent).inc()
+            clarif = build_clarification_response(user_message)
+            clarif.setdefault("phase", "atencion")
+            clarif.setdefault("intent", "clarificacion")
+            clarif.setdefault("confidence", 0.95)
+            return clarif
+
         agent_name = intent_to_agent(intent)
         phase = INTENT_TO_PHASE.get(intent, "atencion")
 
@@ -90,7 +102,7 @@ class Orchestrator:
             if agent_name == "greeting":
                 result = GreetingAgent(self.db).run(user_message, history)
             elif agent_name == "rag":
-                result = RAGAgent(self.db).run(user_message, history, sensitivity_max=sensitivity_max)
+                result = RAGAgent(self.db).run(user_message, history, sensitivity_max=sensitivity_max, session_state=session_state)
             elif agent_name == "exam":
                 result = ExamAgent(self.db).run(user_message, history)
             elif agent_name == "inscription":
@@ -105,7 +117,7 @@ class Orchestrator:
                 M.handoff_total.labels(reason=reason).inc()
                 result = HandoffAgent(self.db).run(user_message, history, session_id, reason=reason)
             else:
-                result = RAGAgent(self.db).run(user_message, history, sensitivity_max=sensitivity_max)
+                result = RAGAgent(self.db).run(user_message, history, sensitivity_max=sensitivity_max, session_state=session_state)
 
         result.setdefault("phase", phase)
         result.setdefault("intent", intent)

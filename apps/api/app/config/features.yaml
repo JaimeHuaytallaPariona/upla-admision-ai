@@ -46,3 +46,7 @@ eje7:
       enabled: true
     a11y_strict:
       enabled: false            # Activa checks adicionales de A11Y en runtime
+  clarification:
+    enabled: true               # Adenda 3: pregunta disambiguadora en queries vagas
+  conversation_memory:
+    enabled: true               # Adenda 3: summary de conversaciones largas (>10 turnos)
