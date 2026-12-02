@@ -107,3 +107,82 @@ class RAGAgent:
             "requires_handoff": avg_score < 0.45,
             "chunks_used": [c["id"] for c in chunks[:3]],
         }
+
+    def run_stream(
+        self,
+        user_message: str,
+        history: list[dict],
+        sensitivity_max: str = "public",
+    ):
+        """Yields eventos: {"type": "start"|"chunk"|"done", ...}.
+
+        start  -> primer evento con metadata inicial
+        chunk  -> cada pedazo de texto del LLM
+        done   -> metadata final (citations, chunks_used, confidence)
+        """
+        modalidad = detect_modalidad(user_message)
+        canal = detect_canal(user_message)
+
+        chunks = self.retriever.retrieve(
+            query=user_message,
+            modalidad=modalidad,
+            canal=canal,
+            sensitivity_max=sensitivity_max,
+        )
+        context = format_context(chunks)
+        avg_score = sum(c["score"] for c in chunks) / len(chunks) if chunks else 0.0
+        confidence = round(min(avg_score + 0.1, 0.99), 3)
+
+        citations = [
+            {
+                "source": "Reglamento General de Admisión",
+                "article": (c["metadata"] or {}).get("article"),
+                "citation": c.get("citation", ""),
+                "chunk_id": c["id"],
+                "score": c["score"],
+            }
+            for c in chunks[:3]
+            if c.get("citation")
+        ]
+
+        yield {
+            "type": "start",
+            "agent": "rag",
+            "confidence": confidence,
+        }
+
+        prompt_messages = history[-6:] + [
+            {
+                "role": "user",
+                "content": (
+                    f"FUENTES RECUPERADAS:\n{context}\n\n"
+                    f"CONSULTA DEL POSTULANTE:\n{user_message}"
+                ),
+            }
+        ]
+
+        full_reply = ""
+        try:
+            for chunk_text in self.llm.complete_stream(
+                system=SYSTEM_RAG, messages=prompt_messages, max_tokens=600
+            ):
+                if chunk_text:
+                    full_reply += chunk_text
+                    yield {"type": "chunk", "text": chunk_text}
+        except Exception as e:
+            fallback = (
+                "Lo siento, estoy teniendo un problema tecnico. "
+                f"(Error: {str(e)[:80]})"
+            )
+            yield {"type": "chunk", "text": fallback}
+            full_reply = fallback
+
+        yield {
+            "type": "done",
+            "reply": full_reply,
+            "citations": citations,
+            "agent": "rag",
+            "confidence": confidence,
+            "requires_handoff": avg_score < 0.45,
+            "chunks_used": [c["id"] for c in chunks[:3]],
+        }

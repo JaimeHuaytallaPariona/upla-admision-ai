@@ -45,6 +45,32 @@ class ClaudeProvider(LLMProvider):
                 "Te derivaré a un asesor de la Oficina de Admisión. (Error: {})".format(str(e)[:80])
             )
 
+    def complete_stream(
+        self,
+        system: str,
+        messages: list[dict[str, str]],
+        max_tokens: int = 1024,
+        temperature: float = 0.2,
+    ):
+        """Stream respuesta de Claude via Anthropic SDK streaming API."""
+        try:
+            with self.client.messages.stream(
+                model=self.model,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                system=system,
+                messages=[{"role": m["role"], "content": m["content"]} for m in messages],
+            ) as stream:
+                for chunk in stream.text_stream:
+                    if chunk:
+                        yield chunk
+        except Exception as e:
+            log.exception("Fallo stream Claude")
+            yield (
+                "Lo siento, estoy teniendo un problema técnico. "
+                f"(Error: {str(e)[:80]})"
+            )
+
     def classify_intent(self, user_message: str, intents: list[str]) -> tuple[str, float]:
         system = (
             "Eres un clasificador de intenciones del asistente de admisión UPLA. "
