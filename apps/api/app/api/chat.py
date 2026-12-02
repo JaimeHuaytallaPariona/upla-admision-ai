@@ -257,7 +257,7 @@ def post_message_stream(
             final_result = {}
             try:
                 full_reply = ""
-                for event in rag.run_stream(req.message, history, sensitivity_max=sens):
+                for event in rag.run_stream(req.message, history, sensitivity_max=sens, session_state=state):
                     if event["type"] == "chunk":
                         full_reply += event["text"]
                         yield _sse("chunk", {"text": event["text"]})
