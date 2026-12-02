@@ -40,6 +40,44 @@ class OllamaProvider(LLMProvider):
             log.exception("Fallo al invocar Ollama")
             return f"Lo siento, estoy teniendo un problema tecnico. (Error: {str(e)[:80]})"
 
+    def complete_stream(
+        self,
+        system: str,
+        messages: list[dict[str, str]],
+        max_tokens: int = 1024,
+        temperature: float = 0.2,
+    ):
+        """Stream respuesta de Ollama via API /api/chat con stream=true."""
+        chat_msgs = [{"role": "system", "content": system}] + messages
+        try:
+            with httpx.stream(
+                "POST",
+                f"{self.base_url}/api/chat",
+                json={
+                    "model": self.model,
+                    "messages": chat_msgs,
+                    "stream": True,
+                    "options": {"temperature": temperature, "num_predict": max_tokens},
+                },
+                timeout=180.0,
+            ) as r:
+                for line in r.iter_lines():
+                    if not line:
+                        continue
+                    try:
+                        data = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    msg = data.get("message", {})
+                    chunk = msg.get("content", "")
+                    if chunk:
+                        yield chunk
+                    if data.get("done"):
+                        break
+        except Exception as e:
+            log.exception("Fallo stream Ollama")
+            yield f"Lo siento, estoy teniendo un problema tecnico. (Error: {str(e)[:80]})"
+
     def classify_intent(self, user_message: str, intents: list[str]) -> tuple[str, float]:
         prompt = (
             "Clasifica la intencion de un postulante universitario UPLA.\n\n"
