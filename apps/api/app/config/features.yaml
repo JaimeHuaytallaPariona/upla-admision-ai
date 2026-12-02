@@ -24,6 +24,8 @@ eje4:
     top_k_final: 5              # Cuantos entregar al LLM despues del rerank
   multilingual_embedder:
     enabled: false              # Usa bge-m3 en vez de bge-small
+  hybrid_search:
+    enabled: true               # Adenda 4: combina vector + BM25 con RRF (k=60)
 
 eje5:
   ocr:

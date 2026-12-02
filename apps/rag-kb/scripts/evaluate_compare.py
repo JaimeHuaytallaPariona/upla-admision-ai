@@ -1,8 +1,9 @@
 """Evaluador comparativo: baseline semantic vs. reranker cross-encoder.
 
-Corre DOS pasadas sobre el mismo golden set y genera un reporte comparativo:
+Corre TRES pasadas sobre el mismo golden set y genera un reporte comparativo:
   A) Baseline: top-K por similitud coseno (bi-encoder bge-small-en-v1.5)
   B) Reranker: top-20 por coseno, luego rerank con cross-encoder al top-K
+  C) Hybrid+Reranker: fusiona top-20 vector con top-20 BM25 via RRF, luego rerank
 
 Metricas: Hit rate @K, Recall promedio, MRR, Citation match top-1.
 
@@ -25,6 +26,9 @@ except Exception:
 import argparse, json, logging, os, statistics
 from pathlib import Path
 import numpy as np
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'api'))
+from app.rag.bm25 import BM25Index
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("rag-compare")
@@ -187,6 +191,53 @@ def main():
         reranker_result = None
         log.warning("Reranker no disponible — solo se reporta baseline.")
 
+    # --- Pasada C: hybrid (vector + BM25 RRF) + reranker ---
+    log.info("Construyendo índice BM25 para pasada C (hybrid)...")
+    bm25 = BM25Index()
+    bm25_docs = [{"id": c["id"], "text": c.get("text", ""), "citation": c.get("citation", ""), "metadata": c} for c in chunks]
+    bm25.fit(bm25_docs)
+
+    hybrid_retrieved = []
+    chunk_id_to_idx = {c["id"]: i for i, c in enumerate(chunks)}
+    for qi, q in enumerate(queries):
+        # Vector top-20
+        vector_idxs = baseline_retrieved[qi][: args.retrieve_k]
+        # BM25 top-20
+        bm25_top = bm25.search(q["query"], top_k=args.retrieve_k)
+        bm25_idxs = [chunk_id_to_idx[doc_id] for doc_id, _ in bm25_top if doc_id in chunk_id_to_idx]
+
+        # RRF merge
+        k_rrf = 60
+        rrf: dict = {}
+        for rank, idx in enumerate(vector_idxs, start=1):
+            rrf[idx] = rrf.get(idx, 0.0) + 1.0 / (k_rrf + rank)
+        for rank, idx in enumerate(bm25_idxs, start=1):
+            rrf[idx] = rrf.get(idx, 0.0) + 1.0 / (k_rrf + rank)
+        # Ordenar por RRF score
+        merged_idxs = sorted(rrf.items(), key=lambda x: x[1], reverse=True)
+        top_idxs = [idx for idx, _ in merged_idxs[: args.retrieve_k]]
+        hybrid_retrieved.append(top_idxs)
+
+    # Rerankear los hybrids
+    hybrid_reranked_retrieved = []
+    if reranker is not None:
+        log.info(f"Reranqueando {len(queries)} queries (modo hybrid)...")
+        for qi, q in enumerate(queries):
+            cand_idxs = hybrid_retrieved[qi]
+            cand_texts = [chunks[i]["text"] for i in cand_idxs]
+            try:
+                rerank_scores = list(reranker.rerank(q["query"], cand_texts))
+                paired = sorted(zip(cand_idxs, rerank_scores), key=lambda x: x[1], reverse=True)
+                hybrid_reranked_retrieved.append([p[0] for p in paired])
+            except Exception as e:
+                log.warning(f"Rerank falló en pasada hybrid para query {q['query_id']}: {e}")
+                hybrid_reranked_retrieved.append(cand_idxs)
+        hybrid_result = evaluate_pass(queries, chunks, hybrid_reranked_retrieved, args.k, "Hybrid+Reranker")
+        log.info(f"Hybrid+Reranker: Hit={hybrid_result['hit_rate']:.2%}, MRR={hybrid_result['mrr']:.3f}")
+    else:
+        hybrid_result = evaluate_pass(queries, chunks, hybrid_retrieved, args.k, "Hybrid (no reranker)")
+        log.info(f"Hybrid (no reranker): Hit={hybrid_result['hit_rate']:.2%}")
+
     # --- Reporte ---
     print("\n" + "=" * 72)
     print(f"EVALUACION COMPARATIVA — baseline vs. reranker")
@@ -195,33 +246,35 @@ def main():
         print(f"Reranker: {RERANKER_MODEL}")
     print(f"Chunks: {len(chunks)}  |  Queries: {len(queries)}  |  k={args.k}  retrieve_k={args.retrieve_k}")
     print("=" * 72)
-    print(f"{'Métrica':<20} {'Baseline':>12} {'Reranker':>12} {'Δ':>10}")
-    print("-" * 56)
+    print(f"{'Métrica':<18} {'Baseline':>10} {'+Reranker':>12} {'+Hybrid+RR':>12} {'Δ (vs Base)':>14}")
+    print("-" * 70)
     def fmt(v, pct=False):
         if v is None: return "N/A"
         return f"{v:.2%}" if pct else f"{v:.3f}"
     def delta(a, b, pct=False):
         if a is None or b is None: return "—"
         d = b - a
-        sign = ""  # :+.2f y :+.3f ya ponen el signo
-        return f"{sign}{d*100:+.2f}pp" if pct else f"{sign}{d:+.3f}"
+        return f"{d*100:+.2f}pp" if pct else f"{d:+.3f}"
 
     for metric, pct in [("hit_rate", True), ("recall", False), ("mrr", False), ("citation_rate", True)]:
         a = baseline_result.get(metric)
         b = reranker_result.get(metric) if reranker_result else None
-        print(f"{metric:<20} {fmt(a, pct):>12} {fmt(b, pct):>12} {delta(a, b, pct):>10}")
+        c = hybrid_result.get(metric) if hybrid_result else None
+        print(f"{metric:<18} {fmt(a, pct):>10} {fmt(b, pct):>12} {fmt(c, pct):>12} {delta(a, c, pct):>14}")
 
     print("=" * 72)
     # Por dificultad
     if reranker_result:
-        print("\nPor dificultad (Baseline vs Reranker):")
+        print("\nPor dificultad (Baseline / +Reranker / +Hybrid+RR):")
         for diff in ("easy", "medium", "hard"):
             b_sub = [r for r in baseline_result["results"] if r["difficulty"] == diff]
             r_sub = [r for r in reranker_result["results"] if r["difficulty"] == diff]
+            h_sub = [r for r in hybrid_result["results"] if r["difficulty"] == diff]
             if b_sub:
                 bh = sum(1 for r in b_sub if r["hit"]) / len(b_sub)
                 rh = sum(1 for r in r_sub if r["hit"]) / len(r_sub)
-                print(f"  {diff:7}  n={len(b_sub):3}  baseline_hit={bh:.0%}  reranker_hit={rh:.0%}  Δ={rh-bh:+.0%}")
+                hh = sum(1 for r in h_sub if r["hit"]) / len(h_sub)
+                print(f"  {diff:7}  n={len(b_sub):3}  {bh:.0%} -> {rh:.0%} -> {hh:.0%}  (Δ vs base: {hh-bh:+.0%})")
 
     # --- Export markdown ---
     if args.markdown:
