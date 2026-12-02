@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from app.adapters.base import Identity
 from app.adapters.factory import get_auth
 from app.api.deps import get_current_identity
+from app.observability.audit import audit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 log = logging.getLogger(__name__)
@@ -51,20 +52,32 @@ def _identity_to_dict(identity: Identity) -> dict:
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(req: LoginRequest):
+def login(req: LoginRequest, request: Request):
     auth = get_auth()
     result = auth.login(req.username, req.password)
     if result is None:
         log.warning(f"Login fallido para usuario: {req.username}")
+        audit.event(
+            action="auth.login",
+            request=request,
+            result="denied",
+            extra={"username": req.username},
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciales invalidas",
         )
     token, identity = result
     log.info(f"Login OK: {identity.display_name} ({identity.role.value})")
+    audit.event(
+        action="auth.login",
+        identity=identity,
+        request=request,
+        result="ok",
+    )
     return TokenResponse(
         access_token=token,
-        refresh_token=token,  # stub usa mismo token; real OIDC devuelve uno distinto
+        refresh_token=token,
         identity=_identity_to_dict(identity),
     )
 
