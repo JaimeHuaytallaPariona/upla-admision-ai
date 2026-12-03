@@ -322,12 +322,12 @@ Secuencia sugerida para una demo ejecutiva de 10 minutos:
 
 ## Roadmap
 
-- [x] **v0.1 — Prototipo funcional end-to-end** (actual)
-- [ ] v0.2 — SSO institucional (OpenID Connect) + perfil persistente del postulante
-- [ ] v0.3 — Integración WhatsApp Business Platform real (Meta)
-- [ ] v0.4 — Streaming de respuestas (SSE)
-- [ ] v0.5 — Fichas SGC completas en el RAG (14 procesos, 36 indicadores, 18 riesgos AMFE)
-- [ ] v0.6 — Pipeline de evaluación continua en CI con regresión
+- [x] **v0.1** — Prototipo funcional end-to-end (noviembre 2026)
+- [x] **v0.2** — Fichas SGC completas en el RAG (14 procesos + 36 indicadores + 18 riesgos AMFE) + pipeline de evaluación continua en CI con umbrales enforced
+- [x] **v0.3** — SSO stub + RBAC (3 roles) · Webhook WhatsApp (stub Meta-compatible) · Reranker cross-encoder · OCR DNI stub · Observabilidad Prometheus + Grafana · Generadores sintéticos seguros
+- [x] **v0.4** — Streaming SSE del chat · Memoria conversacional + Clarification agent · Hybrid Search BM25 + vector con RRF · Rate limiting + PII scrubbing + Audit log
+- [ ] v0.5 — Migración completa a `bge-m3` + reindex y evaluación comparativa
+- [ ] v0.6 — Rebranding institucional UPLA (paleta oficial, logo, tipografía) + guía de despliegue en nube
 - [ ] v1.0 — **Piloto en UPLA** con TI, Admisión y SGC
 
 ---
@@ -338,7 +338,7 @@ Secuencia sugerida para una demo ejecutiva de 10 minutos:
 
 **Autor**: Msc. Jaime Antonio Huaytalla Pariona  
 **Institución**: Universidad Peruana Los Andes · Facultad de Ingeniería  
-**Marco**: tesis de maestría en Inteligencia Artificial, UNI
+**Contacto**: jaimehuaytalla@gmail.com
 
 **Fuentes normativas**:
 - Resolución N.° 311-2025-CU-UPLA — Reglamento General de Admisión de Pregrado UPLA
