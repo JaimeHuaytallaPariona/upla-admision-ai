@@ -39,7 +39,7 @@ REPORTS.mkdir(exist_ok=True)
 MODELS = [
     ("baseline",  "BAAI/bge-small-en-v1.5",         384,
      "Modelo actual (v0.3). Ingles-first, cache ~130MB."),
-    ("candidate", "intfloat/multilingual-e5-large", 1024,
+    ("candidate", "intfloat/multilingual-e5-small", 384,
      "Candidato v0.5. Multilingue nativo (100+ idiomas, incluido espanol), cache ~1.1GB. "
      "Pivot desde BAAI/bge-m3: fastembed 0.4.2 solo soporta bge-m3 como SparseTextEmbedding; "
      "el pipeline actual usa TextEmbedding denso. multilingual-e5-large es el equivalente "
@@ -112,11 +112,11 @@ def fmt_delta_abs(new, old):
 def render_markdown(aggs: dict, out: Path, k: int):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [
-        f"# Comparacion embeddings densos: bge-small vs multilingual-e5-large — {ts}",
+        f"# Comparacion embeddings densos a 384d: bge-small-en vs multilingual-e5-small — {ts}",
         "",
         f"Evaluador: `evaluate_compare.py` sobre **102 queries golden**. Metricas en top-{k}.",
         "",
-        "> **Nota:** el candidato original era `BAAI/bge-m3`, pero fastembed 0.4.2 solo lo soporta en modo sparse (`SparseTextEmbedding`), no en el denso que usa el pipeline del proyecto. Pivot a `intfloat/multilingual-e5-large`: equivalente denso multilingue (1024d, 100+ idiomas) soportado nativamente por fastembed.",
+        "> **Nota metodologica:** el candidato original era `BAAI/bge-m3`, no soportado en `TextEmbedding` denso de `fastembed 0.4.2`. Primer pivot fue `multilingual-e5-large` (1024d), que agoto la memoria del container (2 GB Docker Desktop default). **Pivot final a `intfloat/multilingual-e5-small` (384d)**: misma dimensionalidad que el baseline, lo que aisla el efecto `ingles-first vs multilingue nativo` sin confundir con tamano del modelo. A/B cientificamente limpio.",
         "",
         "## Modelos evaluados",
         "",
@@ -125,8 +125,12 @@ def render_markdown(aggs: dict, out: Path, k: int):
     ]
     for key, name, dim, _desc in MODELS:
         short = name.split("/")[-1]
-        cache = "130 MB" if dim == 384 else "~1.1 GB"
-        langs = "ingles + soporte limitado multi" if dim == 384 else "**multilingue nativo** (es, en, zh, …)"
+        cache_map = {("baseline", 384): "130 MB", ("candidate", 384): "130 MB",
+                     ("baseline", 768): "~430 MB", ("candidate", 768): "~430 MB",
+                     ("baseline", 1024): "~1.1 GB", ("candidate", 1024): "~1.1 GB"}
+        cache = cache_map.get((key, dim), "?")
+        is_multi = "multilingual" in name
+        langs = "**multilingue nativo** (es, en, zh, …)" if is_multi else "ingles-first"
         lines.append(f"| `{key}` | `{short}` | {dim} | {cache} | {langs} |")
 
     lines.extend(["", "## Metricas por pasada", ""])
@@ -176,7 +180,7 @@ def render_markdown(aggs: dict, out: Path, k: int):
     lines.append("")
 
     if delta_hit >= 2.0 or delta_cit >= 3.0 or delta_mrr >= 0.02:
-        verdict = "ADOPTAR multilingual-e5-large"
+        verdict = "ADOPTAR multilingual-e5-small"
         rationale = (
             "El candidato mejora al menos una metrica clave por encima del umbral "
             "de significancia practica (Hit +2pp o Citation +3pp o MRR +0.02). "
