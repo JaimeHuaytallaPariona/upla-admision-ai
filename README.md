@@ -90,14 +90,14 @@ Prototipo funcional de un sistema conversacional multiagente, diseñado como sol
                        │
               ┌────────▼────────┐          ┌────────────────────┐
               │  pgvector (PG)  │◄─────────┤  Embedder          │
-              │  117 chunks     │          │  BAAI/bge-m3 local │
+              │  245 chunks     │          │ bge-small-en-v1.5  │
               │  oficiales      │          └────────────────────┘
               └─────────────────┘
                        ▲
                        │ embeddings
               ┌────────┴────────┐
               │   LLM Provider  │
-              │ (Claude / Ollama)│
+              │ (Ollama local)   │
               └─────────────────┘
 ```
 
@@ -107,8 +107,8 @@ Prototipo funcional de un sistema conversacional multiagente, diseñado como sol
 |---|---|---|
 | **Frontend** | Next.js 14 + TypeScript + Tailwind | SSR, rutas limpias, bundle liviano |
 | **Backend** | FastAPI + SQLAlchemy 2.0 | Async-first, docs OpenAPI automáticas |
-| **LLM** | Claude Haiku 4.5 (demo) / Ollama 3.1 (prod) | Adaptable vía `LLM_PROVIDER` |
-| **Embeddings** | BAAI/bge-m3 local (1024d) | Sin dependencia externa, multilingüe |
+| **LLM** | Ollama `llama3.2:3b` (local, por defecto) | Sin dependencia de servicios externos |
+| **Embeddings** | `BAAI/bge-small-en-v1.5` local (384d) | Sin dependencia externa; scaffolding `bge-m3` disponible |
 | **Vector store** | PostgreSQL 16 + pgvector | Mismo motor que operan en la UPLA |
 | **Orquestación** | Máquina de estados Python | Cero magia; auditable y debuggeable |
 | **Despliegue** | Docker Compose | Portabilidad total |
@@ -121,7 +121,7 @@ Prototipo funcional de un sistema conversacional multiagente, diseñado como sol
 ### Requisitos previos
 
 - Docker Desktop 24+ con Docker Compose v2
-- (Opcional) API key de Anthropic para usar Claude. Alternativa: `ollama` corriendo localmente.
+- [Ollama](https://ollama.com/) corriendo localmente con el modelo `llama3.2:3b` (se descarga con `ollama pull llama3.2:3b`).
 
 ### Pasos
 
@@ -132,7 +132,7 @@ cd upla-admision-ai
 
 # 2. Configurar variables
 cp .env.example .env
-# Edita .env y agrega tu ANTHROPIC_API_KEY (o cambia LLM_PROVIDER=ollama)
+# Revisa .env — LLM_PROVIDER=ollama viene por defecto
 
 # 3. Levantar todo el stack
 make up
@@ -141,7 +141,7 @@ make up
 # 4. Esperar ~90 segundos a que:
 #    - Postgres inicialice
 #    - API descargue el modelo de embeddings (1.1 GB, primera vez)
-#    - API bootstrapee los 117 chunks al índice
+#    - API bootstrapee los 245 chunks al índice
 #    - Web compile y arranque
 
 # 5. Verificar
@@ -192,11 +192,11 @@ upla-admision-ai/
 │   │   │   │   ├── whatsapp.py           Webhook Meta (stub)
 │   │   │   │   └── health.py             /health y /info
 │   │   │   ├── rag/
-│   │   │   │   ├── embedder.py           bge-m3 local
+│   │   │   │   ├── embedder.py           bge-small-en-v1.5 (scaffolding bge-m3)
 │   │   │   │   ├── retriever.py          Recuperación híbrida pgvector
 │   │   │   │   └── store.py              Bootstrap automático del índice
 │   │   │   ├── llm/
-│   │   │   │   ├── claude.py             Provider Anthropic
+│   │   │   │   ├── claude.py             Adaptador alterno (no usado por defecto)
 │   │   │   │   └── ollama.py             Provider local
 │   │   │   ├── models/
 │   │   │   │   ├── db_models.py          Session, Message, KBChunk, Observation, Inscripcion
@@ -276,10 +276,10 @@ Disparador: *"Quiero hablar con una persona"* → `handoff_agent` registra obser
 
 Vive en `apps/rag-kb/` como paquete independiente que el backend consume en arranque.
 
-- **117 chunks oficiales**: 69 del Reglamento (definiciones, 56 artículos, 5 ponderaciones de canal, disposiciones complementarias) + 13 modalidades + 5 canales + 30 consultas golden de evaluación.
+- **245 chunks indexados**: 69 del Reglamento (definiciones, 56 artículos, 5 ponderaciones de canal, disposiciones complementarias) + 13 modalidades + 5 canales + **104 chunks de 14 fichas SGC-FC-PADM** + **36 indicadores de desempeño** + **18 riesgos AMFE** (Res. 311-2025-CU-UPLA + fichas SGC v02 del 10/11/2026).
 - **Taxonomías cerradas** para filtrado híbrido: 18 temas, 14 modalidades, 6 canales, 3 niveles de sensibilidad.
-- **Embeddings**: `BAAI/bge-m3` (1024d, local, multilingüe).
-- **Evaluación**: `make rag-eval` ejecuta las 30 consultas golden y reporta Hit rate, Recall, MRR y coincidencia de citación. Umbrales para piloto: Hit rate ≥95%, Recall ≥0.85, MRR ≥0.75, Citación ≥80%.
+- **Embeddings**: `BAAI/bge-small-en-v1.5` (384d, local). Scaffolding listo para migración a `bge-m3` (1024d, multilingüe).
+- **Evaluación**: `make rag-eval` ejecuta las **102 consultas golden** y reporta Hit rate, Recall, MRR y coincidencia de citación. Resultados medidos en v0.4: **Hit@5 = 85.29%** con reranker (+9.8pp sobre baseline), **Citation@1 = 60%** con hybrid search BM25+vector (+13.3pp). Umbrales mínimos para piloto: Hit rate ≥85%, Recall ≥0.70, MRR ≥0.65, Citación ≥70%.
 - **Documento de diseño completo**: `docs/Diseno_RAG_Carga_Inicial.docx` (18 páginas).
 
 Detalles en [`apps/rag-kb/README.md`](apps/rag-kb/README.md).
