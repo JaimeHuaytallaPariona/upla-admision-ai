@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  images: {
+    // Sin optimizacion sharp: evita dependencias nativas en el runtime Docker;
+    // los logos UPLA son estaticos pequenos (~15-40 KB) y no necesitan WebP conversion.
+    unoptimized: true,
+  },
   async rewrites() {
     return [
       {
