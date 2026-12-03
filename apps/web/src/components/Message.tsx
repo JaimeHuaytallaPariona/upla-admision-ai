@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import type { ChatMessage } from "@/lib/types";
 
@@ -10,13 +9,13 @@ export function Message({ msg }: { msg: ChatMessage }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && (
-        <div className="mr-3 mt-1 grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-white ring-2 ring-upla-primary-light shadow-sm">
-          <Image
+        <div className="mr-3 mt-1 grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-upla-primary shadow-sm ring-2 ring-upla-primary-light">
+          <img
             src="/upla-logo-iso.png"
             alt="Asistente UPLA"
-            width={24}
-            height={24}
-            className="h-6 w-6"
+            width={20}
+            height={20}
+            className="h-5 w-5 object-contain"
           />
         </div>
       )}

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
@@ -50,13 +49,13 @@ export default function Home() {
             {/* Mock chat preview */}
             <div className="rounded-2xl bg-white p-6 shadow-chat ring-1 ring-upla-ink-100">
               <div className="flex items-center gap-3 border-b border-upla-ink-100 pb-4">
-                <div className="h-10 w-10 rounded-full bg-white ring-2 ring-upla-primary-light grid place-items-center">
-                  <Image
+                <div className="h-10 w-10 rounded-full bg-upla-primary grid place-items-center shadow-sm ring-2 ring-upla-primary-light">
+                  <img
                     src="/upla-logo-iso.png"
                     alt="Asistente UPLA"
-                    width={28}
-                    height={28}
-                    className="h-7 w-7"
+                    width={22}
+                    height={22}
+                    className="h-[22px] w-[22px] object-contain"
                   />
                 </div>
                 <div>
@@ -133,9 +132,9 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="flex items-center gap-3">
-              <Image
+              <img
                 src="/upla-logo-white.png"
-                alt="UPLA"
+                alt="Logo UPLA — version blanca"
                 width={120}
                 height={40}
                 className="h-10 w-auto"
