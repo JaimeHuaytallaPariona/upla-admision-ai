@@ -1,10 +1,54 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UPLA Admisión AI — Asistente Virtual",
+  title: {
+    default: "UPLA Admisión AI — Asistente Virtual",
+    template: "%s · UPLA Admisión AI",
+  },
   description:
-    "Asistente conversacional del proceso de admisión de la Universidad Peruana Los Andes.",
+    "Asistente conversacional del proceso de admisión de la Universidad Peruana Los Andes. Resuelve dudas, inscripciones, consultas de resultados y derivación a asesor 24/7.",
+  applicationName: "UPLA Admisión AI",
+  authors: [{ name: "Universidad Peruana Los Andes" }],
+  keywords: [
+    "UPLA",
+    "Universidad Peruana Los Andes",
+    "admisión",
+    "asistente virtual",
+    "chatbot admisión",
+    "Huancayo",
+  ],
+  icons: {
+    icon: [
+      { url: "/upla-logo-iso.png", type: "image/png" },
+    ],
+    shortcut: "/upla-logo-iso.png",
+    apple: "/upla-logo-iso.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_PE",
+    siteName: "UPLA Admisión AI",
+    title: "UPLA Admisión AI — Asistente Virtual",
+    description:
+      "Asistente conversacional del proceso de admisión UPLA. Atención, inscripción, examen, resultados y matrícula en un solo lugar.",
+    images: [
+      {
+        url: "/upla-logo-full.png",
+        width: 400,
+        height: 100,
+        alt: "UPLA · Universidad Peruana Los Andes",
+      },
+    ],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0063a8",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -14,11 +58,49 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body className="font-sans">
+        <header className="border-b border-upla-ink-100 bg-white">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+            <Link href="/" className="flex items-center gap-3 group">
+              <Image
+                src="/upla-logo-iso.png"
+                alt="UPLA"
+                width={40}
+                height={40}
+                priority
+                className="h-10 w-10 transition-transform group-hover:scale-105"
+              />
+              <div className="leading-tight">
+                <div className="text-sm font-semibold text-upla-primary-darker">
+                  Admisión AI
+                </div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-upla-ink-500">
+                  Universidad Peruana Los Andes
+                </div>
+              </div>
+            </Link>
+            <nav className="flex items-center gap-2 sm:gap-4">
+              <Link
+                href="/chat"
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-700 transition hover:bg-upla-primary-light hover:text-upla-primary"
+              >
+                Chat
+              </Link>
+              <Link
+                href="/panel"
+                className="hidden sm:inline-block rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-500 transition hover:bg-upla-ink-100"
+              >
+                Panel legacy
+              </Link>
+            </nav>
+          </div>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }
