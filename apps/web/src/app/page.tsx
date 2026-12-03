@@ -49,13 +49,13 @@ export default function Home() {
             {/* Mock chat preview */}
             <div className="rounded-2xl bg-white p-6 shadow-chat ring-1 ring-upla-ink-100">
               <div className="flex items-center gap-3 border-b border-upla-ink-100 pb-4">
-                <div className="h-10 w-10 rounded-full bg-white ring-2 ring-upla-primary-light grid place-items-center overflow-hidden">
+                <div className="h-10 w-10 rounded-full bg-upla-primary grid place-items-center shadow-sm ring-2 ring-upla-primary-light">
                   <img
                     src="/upla-logo-iso.png"
                     alt="Asistente UPLA"
-                    width={28}
-                    height={28}
-                    className="h-7 w-7 object-contain"
+                    width={22}
+                    height={22}
+                    className="h-[22px] w-[22px] object-contain"
                   />
                 </div>
                 <div>

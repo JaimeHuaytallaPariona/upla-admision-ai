@@ -69,20 +69,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
             <Link href="/" className="flex items-center gap-3 group">
               <img
-                src="/upla-logo-iso.png"
-                alt="Logo UPLA"
-                width={40}
-                height={40}
-                className="h-10 w-10 transition-transform group-hover:scale-105"
+                src="/upla-logo-full.png"
+                alt="UPLA — Universidad Peruana Los Andes"
+                className="h-10 w-auto transition-transform group-hover:scale-[1.02]"
               />
-              <div className="leading-tight">
-                <div className="text-sm font-semibold text-upla-primary-darker">
-                  Admisión AI
-                </div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-upla-ink-500">
-                  Universidad Peruana Los Andes
-                </div>
-              </div>
+              <span className="hidden sm:inline-block rounded-full border border-upla-primary-light bg-upla-primary-lighter px-3 py-1 text-xs font-semibold text-upla-primary">
+                Admisión AI
+              </span>
             </Link>
             <nav className="flex items-center gap-2 sm:gap-4">
               <Link
