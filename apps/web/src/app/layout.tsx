@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
   title: {
     default: "UPLA Admisión AI — Asistente Virtual",
     template: "%s · UPLA Admisión AI",
@@ -66,12 +68,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="border-b border-upla-ink-100 bg-white">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
             <Link href="/" className="flex items-center gap-3 group">
-              <Image
+              <img
                 src="/upla-logo-iso.png"
-                alt="UPLA"
+                alt="Logo UPLA"
                 width={40}
                 height={40}
-                priority
                 className="h-10 w-10 transition-transform group-hover:scale-105"
               />
               <div className="leading-tight">
