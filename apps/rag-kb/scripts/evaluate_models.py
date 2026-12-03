@@ -132,11 +132,11 @@ def fmt_delta_abs(new, old):
 def render_markdown(aggs: dict, out: Path, k: int):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [
-        f"# Comparacion embeddings densos a 384d: bge-small-en vs multilingual-e5-small — {ts}",
+        f"# Comparacion embeddings densos a 384d — {ts}",
         "",
         f"Evaluador: `evaluate_compare.py` sobre **102 queries golden**. Metricas en top-{k}.",
         "",
-        "> **Nota metodologica:** el candidato original era `BAAI/bge-m3`, no soportado en `TextEmbedding` denso de `fastembed 0.4.2`. Primer pivot fue `multilingual-e5-large` (1024d), que agoto la memoria del container (2 GB Docker Desktop default). **Pivot final a `intfloat/multilingual-e5-small` (384d)**: misma dimensionalidad que el baseline, lo que aisla el efecto `ingles-first vs multilingue nativo` sin confundir con tamano del modelo. A/B cientificamente limpio.",
+        "> **Nota metodologica:** el candidato original era `BAAI/bge-m3`, no soportado en `TextEmbedding` denso de `fastembed 0.4.2`. Trayectoria de pivots: bge-m3 -> `multilingual-e5-large` (OOM en 2GB Docker) -> `multilingual-e5-small` (no soportado) -> **`paraphrase-multilingual-MiniLM-L12-v2`** (384d). La eleccion final preserva un A/B cientificamente limpio: misma dimensionalidad (384d), mismo tamano de cache (~130MB), unica variable = idioma del training (ingles-first vs multilingue nativo).",
         "",
         "## Modelos evaluados",
         "",
@@ -164,7 +164,7 @@ def render_markdown(aggs: dict, out: Path, k: int):
     for pass_key, pass_title in pass_titles.items():
         lines.append(f"### {pass_title}")
         lines.append("")
-        lines.append(f"| Metrica | bge-small (actual) | bge-m3 (candidato) | Delta |")
+        lines.append(f"| Metrica | bge-small (baseline) | multilingue (candidato) | Delta |")
         lines.append(f"|---|---:|---:|---:|")
         base = aggs["baseline"].get(pass_key, {}) if "baseline" in aggs else {}
         cand = aggs["candidate"].get(pass_key, {}) if "candidate" in aggs else {}
