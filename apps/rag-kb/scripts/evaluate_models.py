@@ -39,7 +39,7 @@ REPORTS.mkdir(exist_ok=True)
 MODELS = [
     ("baseline",  "BAAI/bge-small-en-v1.5",         384,
      "Modelo actual (v0.3). Ingles-first, cache ~130MB."),
-    ("candidate", "intfloat/multilingual-e5-small", 384,
+    ("candidate", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", 384,
      "Candidato v0.5. Multilingue nativo (100+ idiomas, incluido espanol), cache ~1.1GB. "
      "Pivot desde BAAI/bge-m3: fastembed 0.4.2 solo soporta bge-m3 como SparseTextEmbedding; "
      "el pipeline actual usa TextEmbedding denso. multilingual-e5-large es el equivalente "
@@ -47,6 +47,26 @@ MODELS = [
 ]
 
 PASS_LABELS = ["baseline", "reranker", "hybrid+reranker"]
+
+
+def _assert_model_available(model_name: str):
+    """Si el modelo no esta en el catalogo de fastembed, imprime la lista y sale."""
+    try:
+        from fastembed import TextEmbedding
+        supported = [m["model"] for m in TextEmbedding.list_supported_models()]
+        if model_name in supported:
+            return
+        print(f"\n[ERROR] Modelo '{model_name}' no esta en el catalogo de fastembed instalado.")
+        multi = sorted([m for m in supported if any(
+            kw in m.lower() for kw in ("multi", "multilingual", "e5", "jina", "nomic", "paraphrase")
+        )])
+        print(f"\nModelos candidatos (multilingue / multiproposito) disponibles en esta version de fastembed:")
+        for m in multi:
+            print(f"  - {m}")
+        print(f"\nTotal modelos soportados: {len(supported)}. Cambia MODELS en evaluate_models.py.")
+        raise SystemExit(2)
+    except ImportError:
+        pass  # fastembed no disponible en este contexto, dejar que subprocess falle solo
 
 
 def run_one(model_name: str, jsonl_out: Path, md_out: Path, data_dir: Path, k: int) -> dict:
@@ -222,6 +242,11 @@ def main():
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
     parser.add_argument("--out", type=Path, default=REPORTS / "bge_comparison.md")
     args = parser.parse_args()
+
+    print("[precheck] Verificando disponibilidad de modelos en fastembed...")
+    for _key, name, _dim, _desc in MODELS:
+        _assert_model_available(name)
+    print("[precheck] OK, todos los modelos estan en el catalogo.\n")
 
     aggs = {}
     for key, name, _dim, _desc in MODELS:
