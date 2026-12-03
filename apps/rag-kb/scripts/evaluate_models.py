@@ -1,4 +1,9 @@
-"""Comparacion controlada bge-small-en-v1.5 vs bge-m3.
+"""Comparacion controlada bge-small-en-v1.5 vs multilingual-e5-large.
+
+Nota (v0.5): el candidato original era BAAI/bge-m3, pero fastembed 0.4.2
+solo lo soporta como SparseTextEmbedding; el pipeline del proyecto usa
+TextEmbedding denso. Pivot a intfloat/multilingual-e5-large, equivalente
+denso multilingue (1024d, 100+ idiomas) soportado nativamente.
 
 Corre `evaluate_compare.py` DOS veces (una por modelo), lee el JSONL agregado
 que ya emite (una linea por pasada: baseline / reranker / hybrid+reranker) y
@@ -32,10 +37,13 @@ REPORTS = ROOT / "reports"
 REPORTS.mkdir(exist_ok=True)
 
 MODELS = [
-    ("baseline",  "BAAI/bge-small-en-v1.5", 384,
-     "Modelo actual (v0.3). Ingles-first, 2.5x mas rapido, cache ~130MB."),
-    ("candidate", "BAAI/bge-m3",            1024,
-     "Candidato v0.5. Multilingue nativo (100+ idiomas incluido espanol), cache ~2GB."),
+    ("baseline",  "BAAI/bge-small-en-v1.5",         384,
+     "Modelo actual (v0.3). Ingles-first, cache ~130MB."),
+    ("candidate", "intfloat/multilingual-e5-large", 1024,
+     "Candidato v0.5. Multilingue nativo (100+ idiomas, incluido espanol), cache ~1.1GB. "
+     "Pivot desde BAAI/bge-m3: fastembed 0.4.2 solo soporta bge-m3 como SparseTextEmbedding; "
+     "el pipeline actual usa TextEmbedding denso. multilingual-e5-large es el equivalente "
+     "denso multilingue soportado nativamente por fastembed."),
 ]
 
 PASS_LABELS = ["baseline", "reranker", "hybrid+reranker"]
@@ -104,9 +112,11 @@ def fmt_delta_abs(new, old):
 def render_markdown(aggs: dict, out: Path, k: int):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [
-        f"# Comparacion bge-small vs bge-m3 — {ts}",
+        f"# Comparacion embeddings densos: bge-small vs multilingual-e5-large — {ts}",
         "",
         f"Evaluador: `evaluate_compare.py` sobre **102 queries golden**. Metricas en top-{k}.",
+        "",
+        "> **Nota:** el candidato original era `BAAI/bge-m3`, pero fastembed 0.4.2 solo lo soporta en modo sparse (`SparseTextEmbedding`), no en el denso que usa el pipeline del proyecto. Pivot a `intfloat/multilingual-e5-large`: equivalente denso multilingue (1024d, 100+ idiomas) soportado nativamente por fastembed.",
         "",
         "## Modelos evaluados",
         "",
@@ -115,7 +125,7 @@ def render_markdown(aggs: dict, out: Path, k: int):
     ]
     for key, name, dim, _desc in MODELS:
         short = name.split("/")[-1]
-        cache = "130 MB" if dim == 384 else "~2 GB"
+        cache = "130 MB" if dim == 384 else "~1.1 GB"
         langs = "ingles + soporte limitado multi" if dim == 384 else "**multilingue nativo** (es, en, zh, …)"
         lines.append(f"| `{key}` | `{short}` | {dim} | {cache} | {langs} |")
 
@@ -166,13 +176,15 @@ def render_markdown(aggs: dict, out: Path, k: int):
     lines.append("")
 
     if delta_hit >= 2.0 or delta_cit >= 3.0 or delta_mrr >= 0.02:
-        verdict = "ADOPTAR bge-m3"
+        verdict = "ADOPTAR multilingual-e5-large"
         rationale = (
             "El candidato mejora al menos una metrica clave por encima del umbral "
             "de significancia practica (Hit +2pp o Citation +3pp o MRR +0.02). "
             "El costo de reindex una vez (~5-10 min) y el aumento de latencia de "
             "~2x por consulta se justifica por el salto de calidad, especialmente "
-            "en queries en espanol, que es el idioma de todas las consultas golden."
+            "en queries en espanol, que es el idioma de todas las consultas golden. "
+            "(Nota: bge-m3 original queda para una futura revision cuando fastembed "
+            "exponga su version densa, o migrando a sentence-transformers.)"
         )
     elif delta_hit <= -2.0 or delta_cit <= -3.0:
         verdict = "MANTENER bge-small"
