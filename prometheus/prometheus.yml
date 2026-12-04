@@ -5,6 +5,9 @@ global:
     env: dev
     project: upla-admision-ai
 
+rule_files:
+  - /etc/prometheus/alerts.yml
+
 scrape_configs:
   - job_name: 'upla-api'
     metrics_path: /metrics
