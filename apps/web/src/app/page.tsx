@@ -2,120 +2,109 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-sky-50">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-upla-navy text-white font-bold">
-              U
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-upla-navy">
-                Universidad Peruana Los Andes
-              </div>
-              <div className="text-xs text-slate-500">Oficina de Admisión</div>
-            </div>
-          </div>
-          <nav className="flex items-center gap-6 text-sm">
-            <Link href="/chat" className="text-slate-700 hover:text-upla-blue">
-              Asistente
-            </Link>
-            <Link href="/panel" className="text-slate-700 hover:text-upla-blue">
-              Panel admin
-            </Link>
-            <a
-              href="https://admision.upla.edu.pe"
-              className="rounded-md bg-upla-navy px-4 py-2 text-white hover:bg-upla-blue"
-            >
-              Portal oficial
-            </a>
-          </nav>
-        </div>
-      </header>
-
+    <main className="min-h-screen bg-upla-soft">
       {/* Hero */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="grid gap-12 md:grid-cols-2 md:items-center">
-          <div>
-            <span className="inline-block rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-upla-blue">
-              Proceso Ordinario 2027-I · abierto
-            </span>
-            <h1 className="mt-4 text-5xl font-bold leading-tight text-upla-navy">
-              Tu proceso de admisión,{" "}
-              <span className="text-upla-blue">resuelto en segundos.</span>
-            </h1>
-            <p className="mt-6 text-lg text-slate-600">
-              Nuestro asistente virtual te acompaña durante toda la admisión: resuelve dudas,
-              te inscribe, te muestra las materias de tu canal, consulta tus resultados y
-              coordina con un asesor cuando lo necesitas — 24 horas, los 7 días.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-upla-hero opacity-[0.03] pointer-events-none" />
+        <div className="relative mx-auto max-w-7xl px-6 py-16 md:py-20">
+          <div className="grid gap-12 md:grid-cols-2 md:items-center">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-upla-primary-light px-3 py-1 text-xs font-semibold text-upla-primary-dark">
+                <span className="h-2 w-2 rounded-full bg-upla-primary animate-pulse"></span>
+                Proceso Ordinario 2027-I · abierto
+              </span>
+              <h1 className="mt-4 text-4xl font-bold leading-tight text-upla-primary-darker md:text-5xl">
+                Tu proceso de admisión,{" "}
+                <span className="text-upla-primary">resuelto en segundos.</span>
+              </h1>
+              <p className="mt-6 text-lg text-upla-ink-700">
+                Nuestro asistente virtual te acompaña durante toda la admisión: resuelve dudas,
+                te inscribe, te muestra las materias de tu canal, consulta tus resultados y
+                coordina con un asesor cuando lo necesitas — 24 horas, los 7 días.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link
+                  href="/chat"
+                  className="rounded-lg bg-upla-primary px-6 py-3 font-medium text-white shadow-chat transition hover:bg-upla-primary-dark hover:shadow-hover"
+                >
+                  Iniciar conversación →
+                </Link>
+                <a
+                  href="#como-funciona"
+                  className="rounded-lg border border-upla-ink-300 bg-white px-6 py-3 font-medium text-upla-ink-700 transition hover:border-upla-primary hover:text-upla-primary"
+                >
+                  ¿Cómo funciona?
+                </a>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-upla-ink-500">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-upla-success"></span>
+                  Sistema operando
+                </span>
+                <span className="text-upla-ink-300">·</span>
+                <span>Basado en el Reglamento Res. 311-2025-CU-UPLA</span>
+              </div>
+            </div>
+
+            {/* Mock chat preview */}
+            <div className="rounded-2xl bg-white p-6 shadow-chat ring-1 ring-upla-ink-100">
+              <div className="flex items-center gap-3 border-b border-upla-ink-100 pb-4">
+                <div className="h-10 w-10 rounded-full bg-upla-primary grid place-items-center shadow-sm ring-2 ring-upla-primary-light">
+                  <img
+                    src="/upla-logo-iso.png"
+                    alt="Asistente UPLA"
+                    width={22}
+                    height={22}
+                    className="h-[22px] w-[22px] object-contain"
+                  />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-upla-primary-darker">Asistente UPLA</div>
+                  <div className="text-xs text-upla-ink-500 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-upla-success"></span>
+                    En línea · responde al instante
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-3 py-4">
+                <div className="rounded-2xl rounded-tl-sm bg-upla-primary-light px-4 py-2.5 text-sm text-upla-ink-900">
+                  ¡Hola! Soy el asistente de admisión UPLA. ¿En qué te puedo ayudar?
+                </div>
+                <div className="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm bg-upla-primary px-4 py-2.5 text-sm text-white">
+                  ¿Cuándo es el examen?
+                </div>
+                <div className="rounded-2xl rounded-tl-sm bg-upla-primary-light px-4 py-2.5 text-sm text-upla-ink-900">
+                  El próximo examen de admisión es el{" "}
+                  <strong>7 de marzo de 2027</strong>, presencial en la sede central de
+                  Huancayo. ¿Qué carrera estás postulando?{" "}
+                  <span className="mt-1 block text-[11px] font-mono text-upla-primary">
+                    📋 Art. 20° · Res. 311-2025-CU-UPLA
+                  </span>
+                </div>
+              </div>
               <Link
                 href="/chat"
-                className="rounded-md bg-upla-navy px-6 py-3 text-white shadow-sm hover:bg-upla-blue"
+                className="block w-full rounded-lg bg-upla-accent py-2.5 text-center text-sm font-semibold text-upla-primary-darker transition hover:bg-upla-accent-dark"
               >
-                Iniciar conversación
+                Probar el asistente →
               </Link>
-              <a
-                href="#como-funciona"
-                className="rounded-md border border-slate-300 px-6 py-3 text-slate-700 hover:bg-slate-50"
-              >
-                ¿Cómo funciona?
-              </a>
             </div>
-            <div className="mt-6 flex items-center gap-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-                Sistema operando
-              </span>
-              <span>·</span>
-              <span>Basado en el Reglamento Res. 311-2025-CU-UPLA</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-white p-6 shadow-chat ring-1 ring-slate-200">
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="h-10 w-10 rounded-full bg-upla-navy text-white grid place-items-center text-sm font-semibold">
-                IA
-              </div>
-              <div>
-                <div className="text-sm font-semibold">Asistente UPLA</div>
-                <div className="text-xs text-slate-500">En línea · responde al instante</div>
-              </div>
-            </div>
-            <div className="space-y-3 py-4">
-              <div className="rounded-lg bg-slate-100 px-4 py-2 text-sm">
-                ¡Hola! Soy el asistente de admisión UPLA. ¿En qué te puedo ayudar?
-              </div>
-              <div className="ml-auto max-w-[80%] rounded-lg bg-upla-navy px-4 py-2 text-sm text-white">
-                ¿Cuándo es el examen?
-              </div>
-              <div className="rounded-lg bg-slate-100 px-4 py-2 text-sm">
-                El próximo examen de admisión es el 7 de marzo de 2027, presencial en la sede
-                central de Huancayo. ¿Qué carrera estás postulando?{" "}
-                <span className="text-xs text-upla-blue">
-                  [Art. 20° del Reglamento 311-2025-CU-UPLA]
-                </span>
-              </div>
-            </div>
-            <Link
-              href="/chat"
-              className="block w-full rounded-md bg-upla-gold py-2 text-center text-sm font-semibold text-upla-ink hover:brightness-95"
-            >
-              Probar el asistente →
-            </Link>
           </div>
         </div>
       </section>
 
       {/* Como funciona */}
-      <section id="como-funciona" className="bg-white py-16">
+      <section id="como-funciona" className="bg-white py-16 border-t border-upla-ink-100">
         <div className="mx-auto max-w-7xl px-6">
-          <h2 className="mb-10 text-center text-3xl font-bold text-upla-navy">
-            El asistente cubre todo el embudo
-          </h2>
-          <div className="grid gap-6 md:grid-cols-5">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold text-upla-primary-darker">
+              El asistente cubre todo el embudo
+            </h2>
+            <p className="mt-3 text-upla-ink-700">
+              Cinco fases del proceso de admisión en un solo flujo conversacional.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-5 md:grid-cols-5">
             {[
               { n: "01", t: "Atención", d: "Resuelve dudas sobre modalidades, fechas, pagos y requisitos, citando el Reglamento." },
               { n: "02", t: "Inscripción", d: "Captura tus datos paso a paso y genera tu código de pre-inscripción." },
@@ -123,10 +112,15 @@ export default function Home() {
               { n: "04", t: "Resultados", d: "Consulta tu puntaje y puesto con tu DNI, en tiempo real." },
               { n: "05", t: "Matrícula", d: "Te orienta sobre los pasos post-ingreso y te deriva a Servicios Académicos." },
             ].map((s) => (
-              <div key={s.n} className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                <div className="text-sm font-semibold text-upla-gold">{s.n}</div>
-                <div className="mt-2 text-lg font-semibold text-upla-navy">{s.t}</div>
-                <p className="mt-2 text-sm text-slate-600">{s.d}</p>
+              <div
+                key={s.n}
+                className="group rounded-xl border border-upla-ink-100 bg-white p-5 transition hover:border-upla-primary hover:shadow-card"
+              >
+                <div className="text-sm font-bold text-upla-accent-dark">{s.n}</div>
+                <div className="mt-2 text-lg font-semibold text-upla-primary-darker group-hover:text-upla-primary">
+                  {s.t}
+                </div>
+                <p className="mt-2 text-sm text-upla-ink-700">{s.d}</p>
               </div>
             ))}
           </div>
@@ -134,14 +128,29 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-upla-navy py-10 text-slate-200">
-        <div className="mx-auto max-w-7xl px-6 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>© 2026 Universidad Peruana Los Andes · Oficina de Admisión</div>
-            <div className="flex gap-6">
-              <a href="https://upla.edu.pe">Sitio institucional</a>
-              <a href="mailto:admision@upla.edu.pe">admision@upla.edu.pe</a>
-              <span>Huancayo · Perú</span>
+      <footer className="bg-upla-primary-darker py-10 text-upla-primary-light">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <img
+                src="/upla-logo-white.png"
+                alt="Logo UPLA — version blanca"
+                width={120}
+                height={40}
+                className="h-10 w-auto"
+              />
+              <div className="text-xs text-upla-primary-light/70">
+                © 2026 · Oficina de Admisión
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <a href="https://upla.edu.pe" className="hover:text-white transition">
+                Sitio institucional
+              </a>
+              <a href="mailto:admision@upla.edu.pe" className="hover:text-white transition">
+                admision@upla.edu.pe
+              </a>
+              <span className="text-upla-primary-light/60">Huancayo · Perú</span>
             </div>
           </div>
         </div>
