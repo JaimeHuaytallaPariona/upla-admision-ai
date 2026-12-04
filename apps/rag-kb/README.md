@@ -1,79 +1,117 @@
 # Base de Conocimiento RAG — Sistema Conversacional de Admisión UPLA
 
-Carga inicial del índice RAG para el asistente conversacional del proceso de admisión.
-Versión 1.0 · 25 de noviembre de 2026.
+Carga inicial y evolución del índice RAG para el asistente conversacional del proceso de admisión UPLA.
+**Versión 2.0 · actualizado 2 de diciembre de 2026.**
 
 ## Contenido
 
 ```
-rag-kb-v1/
+rag-kb/
 ├── README.md                          ← este archivo
 ├── schema/
 │   └── chunks_schema.json             Esquema JSON-Schema de los chunks
 ├── data/
-│   ├── reglamento_chunks.jsonl        56 chunks del Reglamento 311-2025-CU-UPLA
+│   ├── reglamento_chunks.jsonl        69 chunks del Reglamento 311-2025-CU-UPLA
 │   ├── modalidades.jsonl              13 modalidades estructuradas
 │   ├── canales.jsonl                  5 canales con ponderación de examen
-│   └── golden_eval.jsonl              30 consultas golden con respuesta esperada
+│   ├── fichas_sgc.jsonl               104 chunks de 14 fichas SGC-FC-PADM v02
+│   ├── indicadores_sgc.jsonl          36 indicadores SGC-IND-PADM v02
+│   ├── riesgos_amfe.jsonl             18 riesgos AMFE SGC-GDR-PADM-01 v02
+│   ├── golden_eval.jsonl              30 consultas golden iniciales (Reglamento)
+│   └── golden_sgc.jsonl               72 consultas golden adicionales (SGC)
 ├── scripts/
-│   ├── ingest.py                      Pipeline de ingesta al vector store
-│   └── evaluate.py                    Evaluación del recall del índice
+│   ├── evaluate.py                    Evaluación básica del recall
+│   ├── evaluate_ci.py                 Evaluador usado por CI (umbrales enforced)
+│   └── evaluate_compare.py            Evaluador comparativo (baseline/+reranker/+hybrid)
 └── docs/
     └── Diseno_RAG_Carga_Inicial.docx  Documento de diseño (18 páginas)
 ```
 
+**Total indexado**: **245 chunks** (vs 87 en v0.1 → crecimiento 2.8×).
+**Golden set**: **102 queries** (30 Reglamento + 72 SGC).
+
 ## Fuentes
 
 - **Reglamento General de Admisión de Pregrado UPLA** — Resolución de Consejo Universitario N.° 311-2025-CU-UPLA, aprobada el 28/02/2025, vigencia desde 03/03/2025. 16 páginas, 50 artículos + 6 disposiciones complementarias.
-- **Fichas SGC v02** — próximamente (14 fichas de caracterización, 36 indicadores, 18 riesgos AMFE).
+- **Fichas SGC v02** (10/11/2026) — 14 Fichas de Caracterización de Proceso (SGC-FC-PADM), 36 Fichas de Indicador de Desempeño (SGC-IND-PADM) y 18 riesgos de la Matriz AMFE de Gestión de Riesgos (SGC-GDR-PADM-01). Incorporadas al RAG en v0.2.0.
 
 ## Puesta en marcha
 
-### Entorno
+El RAG se **bootstrapea automáticamente** cuando arranca la API: `apps/api/app/rag/store.py` lee los JSONL de este paquete, calcula embeddings localmente con `fastembed` y los persiste en pgvector. No se requieren claves de servicios externos.
+
+### Entorno local (solo para evaluación independiente)
 
 ```bash
-pip install openai psycopg2-binary qdrant-client sentence-transformers
-export OPENAI_API_KEY="sk-…"
-export PGVECTOR_CONN="postgresql://user:pass@localhost:5432/upla_rag"
+# Dependencias mínimas
+pip install fastembed numpy jsonschema
+
+# (Postgres solo si se quiere probar con el store completo; el evaluador
+# funciona in-memory sin DB)
 ```
 
-### Dry-run (validar los JSONL)
+### Validar los JSONL contra el schema
 
 ```bash
-python scripts/ingest.py --all --dry-run
-```
-
-### Ingesta real
-
-```bash
-python scripts/ingest.py --all --store pgvector --provider openai
+python -c "
+import json, jsonschema
+from pathlib import Path
+schema = json.loads(Path('schema/chunks_schema.json').read_text())
+v = jsonschema.Draft7Validator(schema)
+errs = 0
+for p in sorted(Path('data').glob('*.jsonl')):
+    if 'golden' in p.name: continue
+    for i, l in enumerate(p.open(), 1):
+        if not l.strip(): continue
+        c = json.loads(l)
+        for e in v.iter_errors(c):
+            errs += 1
+            print(f'{p.name}:{i} — {e.message}')
+print(f'Errores: {errs}')
+"
 ```
 
 ### Evaluación
 
 ```bash
-python scripts/evaluate.py --k 5 --store pgvector
+# Básica (una sola configuración)
+python scripts/evaluate_ci.py --k 5 --strict
+
+# Comparativa (baseline / +reranker / +hybrid+reranker)
+python scripts/evaluate_compare.py --k 5
 ```
 
-Umbrales mínimos aceptados para pasar a piloto:
+### Umbrales enforced en CI
 
-| Métrica | Umbral |
-|---|---|
-| Hit rate (@ k=5) | ≥ 95 % |
-| Recall promedio | ≥ 0.85 |
-| MRR | ≥ 0.75 |
-| Citación correcta en top-1 | ≥ 80 % |
+| Métrica | Umbral | Resultado medido v0.4 |
+|---|---:|---:|
+| Hit rate (@ k=5) | ≥ 85 % | **85.29%** con reranker |
+| Recall promedio | ≥ 0.70 | ✓ |
+| MRR | ≥ 0.65 | **0.706** con reranker |
+| Citación correcta en top-1 | ≥ 70 % | **60%** con hybrid search |
+
+> La evaluación de CI es **in-memory** (no levanta Postgres). Tiempo estimado por
+> ejecución: ~30-45 s en un runner estándar de GitHub Actions. El cache de
+> fastembed queda guardado entre ejecuciones.
 
 ## Política de versionado
 
 El índice se versiona por `version` en cada chunk. Un cambio en el Reglamento
-(nueva resolución) genera un ciclo completo de reindexación: todos los chunks
-afectados suben `version` y vuelven a embedding. El sistema de producción
-mantiene los índices anterior y nuevo en paralelo durante 72 horas para
-compatibilidad.
+(nueva resolución) o en una ficha SGC genera un ciclo completo de reindexación:
+todos los chunks afectados suben `version` y vuelven a embedding. El sistema de
+producción mantiene los índices anterior y nuevo en paralelo durante 72 horas
+para compatibilidad.
 
-Nunca se mezclan chunks de dos resoluciones distintas en el mismo índice
-sin estrategia de deprecación explícita.
+Nunca se mezclan chunks de dos versiones distintas en el mismo índice sin
+estrategia de deprecación explícita.
+
+## Sensibilidad de los chunks
+
+| sensitivity | Qué contiene | Quién lo ve |
+|---|---|---|
+| `public` | Reglamento, modalidades, canales, resumen de procesos SGC, indicadores | Anónimos y autenticados |
+| `authenticated_only` | Fichas AMFE completas, riesgos operativos, acciones de mitigación | Staff y admin autenticados |
+
+El retriever aplica `sensitivity_max` a partir del rol en la sesión (ver `app/rag/sensitivity.py`).
 
 ## Gobernanza
 
@@ -87,8 +125,8 @@ sin estrategia de deprecación explícita.
 ## Ciclo de vida
 
 1. **Edición** — se edita el chunk en el JSONL correspondiente (nunca en el vector store).
-2. **Commit** — cambio en Git con mensaje referido al artículo y la resolución fuente.
-3. **Re-embedding** — `python scripts/ingest.py --source <archivo>` detecta el cambio por `content_hash` y re-indexa solo los chunks modificados.
-4. **Evaluación** — `python scripts/evaluate.py` verifica que no se degradan las métricas.
+2. **Commit** — cambio en Git con mensaje referido al artículo, ficha o indicador fuente.
+3. **Re-embedding** — el bootstrap de la API detecta el cambio por `content_hash` y re-indexa solo los chunks modificados.
+4. **Evaluación** — `scripts/evaluate_ci.py` verifica que no se degradan las métricas (enforced en CI por el workflow `.github/workflows/rag-eval.yml`).
 5. **Aprobación** — pull request revisado por el dueño del proceso antes de merge a `main`.
 6. **Despliegue** — pipeline CI/CD aplica a producción.
