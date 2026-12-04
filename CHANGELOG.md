@@ -4,6 +4,56 @@ Todos los cambios notables se documentan aquí. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado
 [SemVer](https://semver.org/lang/es/).
 
+## [0.4.0] — 2026-12-02
+
+Cinco adendas sobre v0.3.0 para elevar el nivel técnico y perceptivo del sistema.
+
+### Adenda 1 — Evaluación comparativa cuantitativa
+- `apps/rag-kb/scripts/evaluate_compare.py`: evaluador con 2-3 pasadas (baseline / +reranker / +hybrid+reranker)
+- Reporta Hit@K, Recall, MRR, Citation match + breakdown por dificultad
+- Resultados sobre 102 queries golden:
+  - Hit@5: 75.49% → **85.29%** con reranker (+9.80pp); +28pp en queries hard
+  - Citation@1: 46.67% → 56.67% (+10pp) con reranker, **60%** con hybrid (+13.33pp)
+- Exporta markdown + JSONL para auditoría
+
+### Adenda 2 — Streaming SSE del chat
+- `app/llm/base.py`: método `complete_stream()` con fallback a `complete()`
+- `app/llm/claude.py`: streaming real via Anthropic SDK (`messages.stream`)
+- `app/llm/ollama.py`: streaming real via Ollama (`/api/chat` con `stream=true`)
+- `app/agents/rag_agent.py`: nuevo `run_stream()` que yields eventos `start/chunk/done`
+- `app/api/chat.py`: endpoint `POST /chat/stream` con `StreamingResponse` SSE
+- Frontend: `sendChatStream()` con `ReadableStream` + `TextDecoder`; ChatWindow actualiza el mensaje in-place word-by-word
+- Impacto UX: primer token visible en ~500ms (vs ~3-5s en blanco)
+
+### Adenda 3 — Memoria conversacional + Clarification agent
+- `app/agents/summarizer.py`: summary cacheado en `session.state` cuando historial >10 turnos
+- `app/agents/clarification_agent.py`: dispara en queries ambiguas cortas (`informacion`, `ayuda`, etc.)
+- `should_clarify()` con doble regla: puramente ambigua O confidence<0.70+corta+sin keywords
+- Integración transparente: orchestrator inyecta clarificación antes del dispatch; RAG inyecta summary en el prompt
+
+### Adenda 4 — Hybrid Search (BM25 + vector con RRF)
+- `app/rag/bm25.py`: BM25Index pure-Python (sin deps nuevos)
+  - Tokenizer español con strip accents + stopwords
+  - Indexa text + citation + metadata.article/citation/source_code
+  - Captura códigos exactos (Art. 17°, R-M01-02-01, SGC-FC-PADM-01)
+- `app/rag/retriever.py`: fusión Reciprocal Rank Fusion (k=60) entre vector y BM25 top-20 antes del rerank
+- Finding: hybrid trade-off Hit@5 (-3pp) por Citation@1 (+3.33pp) vs reranker solo — importante en chatbot de admisión donde citar precisamente > encontrar texto cercano
+
+### Adenda 5 — Rate limiting + PII scrubbing + Audit log
+- `app/observability/pii_filter.py`: `scrub()` redacta DNI/email/phone/card; `PIIFilter` en root logger; preserva códigos SGC
+- `app/observability/audit.py`: `audit.event()` emite JSON a logger dedicado `app.audit` con user_id, role, request_id, client_ip
+- `app/middleware/rate_limit.py`: token bucket in-memory thread-safe (per user_id o IP); flags configurables; exempt /metrics /health /auth/login
+- Integrado en `/auth/login` y `/admin/config`
+
+### Añadido — Infraestructura
+- `features.yaml`: 10+ flags nuevos en eje4/eje6/eje7
+- Comando bump de versión a 0.4.0
+
+### Cambios en comportamiento
+- Chat endpoint tiene ahora 2 caminos: tradicional (`/chat`) y streaming (`/chat/stream`)
+- Queries vagas reciben clarificación en vez de respuesta diluida de RAG
+- Conversaciones largas mantienen contexto via summary
+
 ## [0.3.0] — 2026-12-01
 
 ### Añadido — Eje 2 (SSO + Autorización)

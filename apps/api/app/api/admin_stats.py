@@ -9,9 +9,12 @@ import logging
 
 from fastapi import APIRouter, Depends, Query
 
+from fastapi import Request
+
 from app.adapters.base import Identity, Role
 from app.adapters.factory import get_datasource
 from app.api.deps import require_role
+from app.observability.audit import audit
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 log = logging.getLogger(__name__)
@@ -42,9 +45,18 @@ def overview(identity: Identity = Depends(require_role(Role.STAFF, Role.ADMIN)))
 
 
 @router.get("/config")
-def admin_config(identity: Identity = Depends(require_role(Role.ADMIN))):
-    """Configuracion del sistema. Solo admin."""
+def admin_config(
+    request: Request,
+    identity: Identity = Depends(require_role(Role.ADMIN)),
+):
+    """Configuracion del sistema. Solo admin. (Auditado)."""
     from app.config.features import load_features_config, load_adapters_config
+    audit.event(
+        action="admin.config.read",
+        identity=identity,
+        request=request,
+        result="ok",
+    )
     return {
         "features": load_features_config(),
         "adapters": load_adapters_config(),

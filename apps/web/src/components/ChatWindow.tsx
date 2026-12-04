@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Message } from "./Message";
 import { PhaseIndicator } from "./PhaseIndicator";
-import { sendChat } from "@/lib/api";
+import { sendChat, sendChatStream } from "@/lib/api";
 import type { ChatMessage } from "@/lib/types";
 
 const INITIAL_QUICK = [
@@ -40,39 +40,98 @@ export function ChatWindow() {
     if (!text.trim() || loading) return;
     setInput("");
     setQuickReplies([]);
-    setMessages((m) => [...m, { role: "user", content: text }]);
+    // Insertar el mensaje del usuario + un placeholder vacío para streaming
+    setMessages((m) => [
+      ...m,
+      { role: "user", content: text },
+      { role: "assistant", content: "", agent: null, streaming: true } as any,
+    ]);
     setLoading(true);
+
     try {
-      const resp = await sendChat({
-        session_id: sessionId ?? undefined,
-        message: text,
-      });
-      setSessionId(resp.session_id);
-      setPhase(resp.phase);
-      setMessages((m) => [
-        ...m,
+      await sendChatStream(
         {
-          role: "assistant",
-          content: resp.reply,
-          agent: resp.agent,
-          citations: resp.citations,
-          confidence: resp.confidence,
-          requires_handoff: resp.requires_handoff,
-          phase: resp.phase,
-          intent: resp.intent ?? undefined,
+          session_id: sessionId ?? undefined,
+          message: text,
         },
-      ]);
-      setQuickReplies(resp.quick_replies ?? []);
+        {
+          onStart: (ev) => {
+            setSessionId(ev.session_id);
+            setPhase(ev.phase);
+            // Anotar el agente en el mensaje streaming
+            setMessages((m) => {
+              const copy = [...m];
+              const last = copy[copy.length - 1];
+              if (last && last.role === "assistant") {
+                copy[copy.length - 1] = {
+                  ...last,
+                  agent: ev.agent,
+                  phase: ev.phase,
+                  intent: ev.intent ?? undefined,
+                } as any;
+              }
+              return copy;
+            });
+          },
+          onChunk: (chunkText) => {
+            // Append al content del último mensaje
+            setMessages((m) => {
+              const copy = [...m];
+              const last = copy[copy.length - 1];
+              if (last && last.role === "assistant") {
+                copy[copy.length - 1] = {
+                  ...last,
+                  content: (last.content ?? "") + chunkText,
+                };
+              }
+              return copy;
+            });
+          },
+          onDone: (final) => {
+            // Reemplazar el mensaje streaming por el payload final (con citations)
+            setPhase(final.phase);
+            setMessages((m) => {
+              const copy = [...m];
+              const last = copy[copy.length - 1];
+              if (last && last.role === "assistant") {
+                copy[copy.length - 1] = {
+                  role: "assistant",
+                  content: final.reply,
+                  agent: final.agent,
+                  citations: final.citations,
+                  confidence: final.confidence,
+                  requires_handoff: final.requires_handoff,
+                  phase: final.phase,
+                  intent: final.intent ?? undefined,
+                } as any;
+              }
+              return copy;
+            });
+            setQuickReplies(final.quick_replies ?? []);
+          },
+        },
+      );
     } catch (e: any) {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content: `Ups, tuve un problema para conectar con el servidor. ${e?.message ?? ""}`,
-          agent: "error",
-          confidence: 0,
-        },
-      ]);
+      setMessages((m) => {
+        const copy = [...m];
+        const last = copy[copy.length - 1];
+        if (last && last.role === "assistant" && !last.content) {
+          copy[copy.length - 1] = {
+            role: "assistant",
+            content: `Ups, tuve un problema para conectar con el servidor. ${e?.message ?? ""}`,
+            agent: "error",
+            confidence: 0,
+          };
+        } else {
+          copy.push({
+            role: "assistant",
+            content: `Ups, tuve un problema para conectar con el servidor. ${e?.message ?? ""}`,
+            agent: "error",
+            confidence: 0,
+          });
+        }
+        return copy;
+      });
     } finally {
       setLoading(false);
     }

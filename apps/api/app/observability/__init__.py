@@ -17,6 +17,9 @@ from app.observability.metrics import (
 )
 from app.observability.middleware import PrometheusMiddleware, mount_metrics_endpoint
 
+from app.observability.audit import audit
+from app.observability.pii_filter import install_pii_filter, scrub
+
 __all__ = [
     # Metrics
     "http_requests", "http_duration",
@@ -29,4 +32,6 @@ __all__ = [
     "time_agent", "time_rag", "time_llm",
     # Middleware
     "PrometheusMiddleware", "mount_metrics_endpoint",
+    # PII + audit
+    "audit", "install_pii_filter", "scrub",
 ]
