@@ -1,11 +1,57 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { UserMenu } from "@/components/auth/UserMenu";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UPLA Admisión AI — Asistente Virtual",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
+  title: {
+    default: "UPLA Admisión AI — Asistente Virtual",
+    template: "%s · UPLA Admisión AI",
+  },
   description:
-    "Asistente conversacional del proceso de admisión de la Universidad Peruana Los Andes.",
+    "Asistente conversacional del proceso de admisión de la Universidad Peruana Los Andes. Resuelve dudas, inscripciones, consultas de resultados y derivación a asesor 24/7.",
+  applicationName: "UPLA Admisión AI",
+  authors: [{ name: "Universidad Peruana Los Andes" }],
+  keywords: [
+    "UPLA",
+    "Universidad Peruana Los Andes",
+    "admisión",
+    "asistente virtual",
+    "chatbot admisión",
+    "Huancayo",
+  ],
+  icons: {
+    icon: [
+      { url: "/upla-logo-iso.png", type: "image/png" },
+    ],
+    shortcut: "/upla-logo-iso.png",
+    apple: "/upla-logo-iso.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_PE",
+    siteName: "UPLA Admisión AI",
+    title: "UPLA Admisión AI — Asistente Virtual",
+    description:
+      "Asistente conversacional del proceso de admisión UPLA. Atención, inscripción, examen, resultados y matrícula en un solo lugar.",
+    images: [
+      {
+        url: "/upla-logo-full.png",
+        width: 400,
+        height: 100,
+        alt: "UPLA · Universidad Peruana Los Andes",
+      },
+    ],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0063a8",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -15,30 +61,45 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body>
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "0.75rem 1.5rem",
-            borderBottom: "1px solid #eee",
-            background: "white",
-          }}
-        >
-          <a href="/" style={{ fontWeight: 600, color: "#1f2937", textDecoration: "none" }}>
-            UPLA Admisión AI
-          </a>
-          <nav style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-            <a href="/chat" style={{ color: "#555", textDecoration: "none", fontSize: "0.9rem" }}>Chat</a>
-            <a href="/admin" style={{ color: "#555", textDecoration: "none", fontSize: "0.9rem" }}>Admin</a>
-            <a href="/panel" style={{ color: "#555", textDecoration: "none", fontSize: "0.9rem" }}>Panel (legacy)</a>
-            <UserMenu />
-          </nav>
+      <body className="font-sans">
+        <header className="border-b border-upla-ink-100 bg-white">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+            <Link href="/" className="flex items-center gap-3 group">
+              <img
+                src="/upla-logo-full.png"
+                alt="UPLA — Universidad Peruana Los Andes"
+                className="h-10 w-auto transition-transform group-hover:scale-[1.02]"
+              />
+              <span className="hidden sm:inline-block rounded-full border border-upla-primary-light bg-upla-primary-lighter px-3 py-1 text-xs font-semibold text-upla-primary">
+                Admisión AI
+              </span>
+            </Link>
+            <nav className="flex items-center gap-2 sm:gap-4">
+              <Link
+                href="/chat"
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-700 transition hover:bg-upla-primary-light hover:text-upla-primary"
+              >
+                Chat
+              </Link>
+              <Link
+                href="/admin"
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-700 transition hover:bg-upla-primary-light hover:text-upla-primary"
+              >
+                Admin
+              </Link>
+              <Link
+                href="/panel"
+                className="hidden sm:inline-block rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-500 transition hover:bg-upla-ink-100"
+              >
+                Panel legacy
+              </Link>
+              <UserMenu />
+            </nav>
+          </div>
         </header>
         {children}
       </body>
