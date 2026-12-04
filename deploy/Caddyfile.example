@@ -1,0 +1,45 @@
+# UPLA Admisión AI — Caddyfile de referencia para producción
+# Ubicar en /etc/caddy/Caddyfile en el VPS
+# Caddy obtiene y renueva certificados Let's Encrypt automáticamente
+
+admision-ai.upla.edu.pe {
+    # Frontend (Next.js standalone en el container upla_web)
+    reverse_proxy /* localhost:3000
+
+    # Backend API (FastAPI en el container upla_api)
+    reverse_proxy /api/* localhost:8000
+
+    # Grafana con basic-auth (opcional)
+    handle /grafana/* {
+        basicauth {
+            # Generar hash con: caddy hash-password
+            admin $2a$14$REEMPLAZAR_CON_HASH_REAL
+        }
+        reverse_proxy localhost:3001
+    }
+
+    # Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+
+    # Compresión
+    encode gzip zstd
+
+    # Logs estructurados (JSON) para parseo con jq/grafana
+    log {
+        output file /var/log/caddy/admision-ai.log {
+            roll_size 100mb
+            roll_keep 7
+        }
+        format json
+    }
+
+    # Opcional: redirect de www
+    @www host www.admision-ai.upla.edu.pe
+    redir @www https://admision-ai.upla.edu.pe{uri} permanent
+}
