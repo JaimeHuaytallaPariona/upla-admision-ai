@@ -27,7 +27,7 @@ eje4:
 
 eje5:
   ocr:
-    enabled: false              # Endpoint POST /api/v1/ocr/dni
+    enabled: true               # Endpoint POST /api/v1/ocr/dni
     max_image_size_mb: 10
 
 eje6:
@@ -39,7 +39,7 @@ eje6:
 eje7:
   admin:
     analytics:
-      enabled: false            # Panel de analytics en admin
+      enabled: true             # Panel de analytics en admin
       cohort_depth_days: 90
   ux:
     darkmode:

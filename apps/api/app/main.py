@@ -6,10 +6,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import admin, admin_stats, auth, chat, health, sessions, whatsapp
+from app.api import admin, admin_stats, auth, chat, health, ocr, sessions, whatsapp
 from app.config import get_settings
 from app.db import SessionLocal, init_db
-from app.middleware import AuthMiddleware
+from app.middleware import AuthMiddleware, RequestIdMiddleware
 from app.observability import PrometheusMiddleware, mount_metrics_endpoint
 from app.rag.store import bootstrap_index_if_empty
 
@@ -50,6 +50,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# === Observabilidad: request_id para correlation en logs y métricas (Eje 6) ===
+app.add_middleware(RequestIdMiddleware)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -73,6 +76,7 @@ app.include_router(admin.router, prefix=prefix)
 app.include_router(whatsapp.router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)                # Eje 2: login/logout/refresh/me
 app.include_router(admin_stats.router, prefix=prefix)         # Eje 2: panel admin
+app.include_router(ocr.router, prefix=prefix)                 # Eje 5: OCR DNI
 
 
 @app.get("/")
