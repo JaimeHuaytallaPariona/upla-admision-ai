@@ -10,8 +10,10 @@ from app.agents.inscription_agent import InscriptionAgent
 from app.agents.intent_router import classify, intent_to_agent
 from app.agents.matricula_agent import MatriculaAgent
 from app.agents.rag_agent import RAGAgent
+from app.adapters.base import Identity
 from app.agents.results_agent import ResultsAgent
 from app.observability import metrics as M
+from app.rag.sensitivity import max_sensitivity
 
 log = logging.getLogger(__name__)
 
@@ -42,6 +44,7 @@ class Orchestrator:
         history: list[dict],
         session_state: dict,
         session_id: str,
+        identity: Identity | None = None,
         identity_level: str = "anonymous",
     ) -> dict:
         """
@@ -75,8 +78,12 @@ class Orchestrator:
         agent_name = intent_to_agent(intent)
         phase = INTENT_TO_PHASE.get(intent, "atencion")
 
-        # Sensibilidad para RAG según nivel de identidad
-        sensitivity_max = "authenticated_only" if identity_level == "authenticated" else "public"
+        # Sensibilidad para RAG — derivada de Identity si está disponible
+        # (si no, cae en identity_level legacy para backwards-compat Día 1)
+        if identity is not None:
+            sensitivity_max = max_sensitivity(identity)
+        else:
+            sensitivity_max = "authenticated_only" if identity_level == "authenticated" else "public"
 
         M.agent_invocations.labels(agent=agent_name, intent=intent).inc()
         with M.time_agent(agent_name):

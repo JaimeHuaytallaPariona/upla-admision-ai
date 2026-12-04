@@ -1,10 +1,12 @@
 """Endpoint principal de chat. Entry-point del orquestador multiagente."""
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.adapters.base import Identity
 from app.agents.orchestrator import Orchestrator
+from app.api.deps import get_current_identity
 from app.db import get_db
 from app.models.db_models import Message, Session as SessionModel
 from app.models.schemas import ChatRequest, ChatResponse, Citation
@@ -14,7 +16,7 @@ log = logging.getLogger(__name__)
 
 
 @router.post("", response_model=ChatResponse)
-def post_message(req: ChatRequest, db: Session = Depends(get_db)):
+def post_message(req: ChatRequest, request: Request, db: Session = Depends(get_db)):
     try:
         db.rollback()
     except Exception:
@@ -52,6 +54,9 @@ def post_message(req: ChatRequest, db: Session = Depends(get_db)):
 
     # --- Fase 2: orquestar y procesar ---
     state = dict(session.state or {})
+    # Identity del middleware (tiene precedencia sobre identity_level legacy)
+    identity: Identity = get_current_identity(request)
+
     orch = Orchestrator(db)
     try:
         result = orch.handle(
@@ -59,6 +64,7 @@ def post_message(req: ChatRequest, db: Session = Depends(get_db)):
             history=history,
             session_state=state,
             session_id=session.id,
+            identity=identity,
             identity_level=session.identity_level,
         )
     except Exception:
