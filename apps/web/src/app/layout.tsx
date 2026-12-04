@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { UserMenu } from "@/components/auth/UserMenu";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -85,11 +86,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Chat
               </Link>
               <Link
+                href="/admin"
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-700 transition hover:bg-upla-primary-light hover:text-upla-primary"
+              >
+                Admin
+              </Link>
+              <Link
                 href="/panel"
                 className="hidden sm:inline-block rounded-md px-3 py-1.5 text-sm font-medium text-upla-ink-500 transition hover:bg-upla-ink-100"
               >
                 Panel legacy
               </Link>
+              <UserMenu />
             </nav>
           </div>
         </header>
