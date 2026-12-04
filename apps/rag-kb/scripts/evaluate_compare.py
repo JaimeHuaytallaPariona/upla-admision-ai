@@ -326,6 +326,9 @@ def main():
             f.write(json.dumps({"label": "baseline", "metrics": {k: v for k, v in baseline_result.items() if k != "results"}}) + "\n")
             if reranker_result:
                 f.write(json.dumps({"label": "reranker", "metrics": {k: v for k, v in reranker_result.items() if k != "results"}}) + "\n")
+            if hybrid_result:
+                hybrid_label = "hybrid+reranker" if reranker_result else "hybrid"
+                f.write(json.dumps({"label": hybrid_label, "metrics": {k: v for k, v in hybrid_result.items() if k != "results"}}) + "\n")
             for br, rr in zip(baseline_result["results"], reranker_result["results"] if reranker_result else baseline_result["results"]):
                 f.write(json.dumps({
                     "query_id": br["query_id"],
