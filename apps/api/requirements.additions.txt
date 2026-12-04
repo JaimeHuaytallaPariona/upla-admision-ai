@@ -1,0 +1,14 @@
+# Añadir estas lineas a apps/api/requirements.txt
+# (no sobrescribir — solo APPEND)
+
+# Observabilidad (Eje 6)
+prometheus-client==0.21.0
+
+# Feature flags + config
+PyYAML==6.0.2
+
+# JWT para stub de auth (Eje 2)
+PyJWT==2.9.0
+
+# Validacion end-to-end desde scripts
+httpx==0.27.2
