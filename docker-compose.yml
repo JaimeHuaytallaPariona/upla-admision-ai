@@ -40,7 +40,7 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      - ./apps/rag-kb:/rag-kb:ro
+      - ./apps/rag-kb:/rag-kb
       - ./apps/data-gen/output:/data/synthetic:ro
       - hfcache:/root/.cache/huggingface
       - fastembed_cache:/root/.cache/fastembed
