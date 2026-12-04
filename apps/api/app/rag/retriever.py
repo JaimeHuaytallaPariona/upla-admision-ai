@@ -6,7 +6,9 @@ from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.config.features import get_flag, is_enabled
 from app.rag.embedder import embed
+from app.rag.reranker import is_reranker_enabled, rerank
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +27,13 @@ class Retriever:
         canal: str | None = None,
         sensitivity_max: str = "public",
     ) -> list[dict[str, Any]]:
-        top_k = top_k or self.settings.rag_top_k
+        # Si el reranker esta ON, recupera top_k_retrieve (20) para rerankear
+        # luego a top_k_final. Si esta OFF, pide directamente top_k.
+        base_k = top_k or self.settings.rag_top_k
+        if is_reranker_enabled():
+            top_k = int(get_flag("eje4.reranker.top_k_retrieve", 20) or 20)
+        else:
+            top_k = base_k
         q_vec = embed(query)
 
         if sensitivity_max == "public":
@@ -66,7 +74,7 @@ class Retriever:
         """
         rows = self.db.execute(sql_text(sql), params).fetchall()
 
-        return [
+        results = [
             {
                 "id": r[0],
                 "text": r[1],
@@ -76,6 +84,13 @@ class Retriever:
             }
             for r in rows
         ]
+
+        # Rerank (Eje 4) — si el flag esta ON y hay mas de 1 candidato
+        if is_reranker_enabled() and len(results) > 1:
+            k_final = int(get_flag("eje4.reranker.top_k_final", 5) or 5)
+            results = rerank(query, results, top_k=k_final)
+
+        return results
 
 
 def format_context(chunks: list[dict[str, Any]]) -> str:
