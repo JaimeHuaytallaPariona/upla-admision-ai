@@ -1,0 +1,9 @@
+{"query_id": "Q045", "difficulty": "easy", "latency_s": 37.400290600024164, "confidence": 0.701, "agent": "rag", "derived": false}
+{"query_id": "Q039", "difficulty": "easy", "latency_s": 29.391952500038315, "confidence": 0.899, "agent": "rag", "derived": false}
+{"query_id": "Q031", "difficulty": "easy", "latency_s": 43.08550660003675, "confidence": 0.727, "agent": "rag", "derived": false}
+{"query_id": "Q028", "difficulty": "medium", "latency_s": 24.432679699966684, "confidence": 0.521, "agent": "rag", "derived": true}
+{"query_id": "Q029", "difficulty": "medium", "latency_s": 32.89441730000544, "confidence": 0.379, "agent": "rag", "derived": true}
+{"query_id": "Q079", "difficulty": "medium", "latency_s": 39.01701760001015, "confidence": 0.58, "agent": "rag", "derived": true}
+{"query_id": "Q093", "difficulty": "hard", "latency_s": 57.73876630002633, "confidence": 0.247, "agent": "rag", "derived": true}
+{"query_id": "Q091", "difficulty": "hard", "latency_s": 51.20254550001118, "confidence": 0.232, "agent": "rag", "derived": true}
+{"query_id": "Q094", "difficulty": "hard", "latency_s": 1.8865178000414744, "confidence": 0.95, "agent": "inscription", "derived": false}
