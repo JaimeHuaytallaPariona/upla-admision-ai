@@ -4,6 +4,32 @@ Todos los cambios notables se documentan aquí. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado
 [SemVer](https://semver.org/lang/es/).
 
+## [0.4.1] — 2026-12-08
+
+Patch de identidad visual: alineación estricta con el Manual de Marca UPLA.
+
+### Added
+- `docs/REBRANDING-UPLA.md` v2.0 — referencia completa al Manual de Marca (Indecopi Exp. 952962-2022/DSD) con trazabilidad página por página.
+- Sección "Los seis principios de la marca UPLA" en el landing (hexágonos numerados con Ciencia, Cambio, Conocimiento, Enseñanza-Aprendizaje, Identidad andina, Respeto).
+- Clip-path hexagonal (`.upla-hex`) y patrón hexagonal (`.upla-hex-bg`) reutilizables en Tailwind.
+- `apps/rag-kb/scripts/measure_latency.py` — script de simulación controlada de latencia.
+- `apps/rag-kb/reports/simulation_latency.jsonl` — resultados de la corrida (n=9 con --limit) que sustentan la Figura 8 del informe final.
+- "PERÚ" en el footer conforme convención institucional (manual pág. 32).
+
+### Changed
+- Tipografía global: Inter → **Montserrat** (secundaria oficial UPLA).
+- Logo horizontal del header: respeto del tamaño mínimo 113px (manual pág. 30).
+- Avatares de mensajes: `rounded-full` → clip-path hexagonal (motivo del isotipo).
+- Chip "derivar a humano": `bg-upla-accent-light` → outline azul primario.
+
+### Removed
+- **Todos los tokens `upla-accent*` (color dorado `#f7b500`)** — prohibidos por el manual (pág. 20).
+- Fondo hero dorado reemplazado por paleta pura azul primario + blanco.
+
+### Compliance
+- Única paleta activa: Pantone 106-8C (`#0063A8`) y sus variantes de luminosidad + blanco.
+- Alcance: solo `apps/web` + `docs/`. Backend sin cambios funcionales.
+
 ## [0.4.0] — 2026-12-02
 
 Cinco adendas sobre v0.3.0 para elevar el nivel técnico y perceptivo del sistema.
