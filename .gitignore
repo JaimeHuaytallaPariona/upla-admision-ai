@@ -62,3 +62,4 @@ htmlcov/
 
 # Datasets sintéticos generados (regenerables con generate_all.py)
 apps/data-gen/output/
+.pr-bodies/
