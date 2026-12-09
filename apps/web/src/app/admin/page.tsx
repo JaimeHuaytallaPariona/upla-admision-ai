@@ -14,8 +14,8 @@ interface Overview {
   source: string;
 }
 
-interface Inscripcion {
-  codigo?: string;
+interface Inscripción {
+  código?: string;
   dni?: string;
   nombres?: string;
   modalidad?: string;
@@ -45,7 +45,7 @@ function StatCard({ label, value, color = "#1f2937" }: { label: string; value: s
 
 function AdminPanel() {
   const [overview, setOverview] = useState<Overview | null>(null);
-  const [inscripciones, setInscripciones] = useState<Inscripcion[]>([]);
+  const [inscripciones, setInscripciones] = useState<Inscripción[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -122,7 +122,7 @@ function AdminPanel() {
           <tbody>
             {inscripciones.slice(0, 20).map((i, idx) => (
               <tr key={idx} style={{ borderBottom: "1px solid #f0f0f0" }}>
-                <td style={{ padding: "0.5rem", fontFamily: "monospace", fontSize: "0.85rem" }}>{i.codigo ?? "—"}</td>
+                <td style={{ padding: "0.5rem", fontFamily: "monospace", fontSize: "0.85rem" }}>{i.código ?? "—"}</td>
                 <td style={{ padding: "0.5rem", fontFamily: "monospace" }}>{i.dni ?? "—"}</td>
                 <td style={{ padding: "0.5rem" }}>{i.nombres ?? "—"}</td>
                 <td style={{ padding: "0.5rem" }}>{i.modalidad ?? "—"}</td>
