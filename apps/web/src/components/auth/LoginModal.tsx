@@ -31,7 +31,7 @@ export function LoginModal({ open, onClose }: Props) {
       setUsername("");
       setPassword("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error de autenticacion");
+      setError(err instanceof Error ? err.message : "Error de autenticación");
     } finally {
       setLoading(false);
     }
