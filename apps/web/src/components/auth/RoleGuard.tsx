@@ -9,7 +9,7 @@ interface Props {
   fallback?: ReactNode;
 }
 
-/** Renderiza children solo si el usuario actual tiene uno de los roles permitidos. */
+/** Renderiza children solo si el usuarío actual tiene uno de los roles permitidos. */
 export function RoleGuard({ roles, children, fallback = null }: Props) {
   const [currentRole, setCurrentRole] = useState<Role>(authClient.identity.role);
 
