@@ -9,7 +9,7 @@ class Settings(BaseSettings):
 
     # App
     app_name: str = "UPLA Admisi??n AI"
-    app_env: Literal["dev", "staging", "prod"] = "dev"
+    app_env: Literal["dev", "test", "staging", "prod"] = "dev"
     api_prefix: str = "/api/v1"
     cors_origins: list[str] = ["http://localhost:3000", "http://web:3000"]
 

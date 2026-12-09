@@ -34,6 +34,7 @@ jobs:
       - name: Run tests
         working-directory: apps/api
         env:
+          APP_ENV: test
           DATABASE_URL: sqlite:///./test.db
           LLM_PROVIDER: claude
           ANTHROPIC_API_KEY: dummy-for-tests

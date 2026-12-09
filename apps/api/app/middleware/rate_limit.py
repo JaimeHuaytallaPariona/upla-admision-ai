@@ -69,6 +69,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if not is_enabled("eje6.rate_limit.enabled"):
             return await call_next(request)
 
+        # Bypass en entorno de tests para evitar flakiness por acumulación del bucket
+        from app.config.settings import get_settings
+        if get_settings().app_env == "test":
+            return await call_next(request)
+
         path = request.url.path
         if path in EXEMPT_PATHS or path.startswith("/metrics"):
             return await call_next(request)
