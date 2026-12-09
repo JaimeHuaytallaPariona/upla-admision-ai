@@ -62,7 +62,7 @@ export default function PanelPage() {
             {info && (
               <>
                 <span className="rounded bg-slate-100 px-2 py-1 font-mono">
-                  v{info.version}
+                  v{info.versión}
                 </span>
                 <span className="rounded bg-slate-100 px-2 py-1 font-mono">
                   {info.llm_provider}:{info.llm_model}
@@ -221,8 +221,8 @@ function InscripcionesTable({ rows }: { rows: any[] }) {
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.codigo} className="border-b border-slate-100">
-            <td className="px-4 py-2 font-mono text-xs">{r.codigo}</td>
+          <tr key={r.código} className="border-b border-slate-100">
+            <td className="px-4 py-2 font-mono text-xs">{r.código}</td>
             <td className="px-4 py-2">{r.dni}</td>
             <td className="px-4 py-2">{r.nombres}</td>
             <td className="px-4 py-2">{r.modalidad}</td>

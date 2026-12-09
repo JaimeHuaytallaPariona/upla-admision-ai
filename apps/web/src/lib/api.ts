@@ -41,7 +41,7 @@ export async function getObservations(): Promise<Array<{
 }
 
 export async function getInscripciones(): Promise<Array<{
-  codigo: string; dni: string; nombres: string; email: string; modalidad: string; carrera: string;
+  código: string; dni: string; nombres: string; email: string; modalidad: string; carrera: string;
   canal: string; estado: string; created_at: string;
 }>> {
   return handle(await authFetch(`${API_BASE}/admin/inscripciones`, { cache: "no-store" }));
@@ -55,7 +55,7 @@ export async function getSessions(): Promise<Array<{
 }
 
 export async function getInfo(): Promise<{
-  app: string; version: string; env: string; llm_provider: string; llm_model: string;
+  app: string; versión: string; env: string; llm_provider: string; llm_model: string;
   embedding_model: string; db_ok: boolean; kb_chunks: number;
 }> {
   return handle(await authFetch(`${API_BASE}/info`, { cache: "no-store" }));

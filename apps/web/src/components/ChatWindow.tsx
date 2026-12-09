@@ -16,7 +16,7 @@ const INITIAL_QUICK = [
 
 export function ChatWindow() {
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [phase, setPhase] = useState("atencion");
+  const [phase, setPhase] = useState("atención");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
