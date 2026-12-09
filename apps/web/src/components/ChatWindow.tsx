@@ -40,7 +40,7 @@ export function ChatWindow() {
     if (!text.trim() || loading) return;
     setInput("");
     setQuickReplies([]);
-    // Insertar el mensaje del usuario + un placeholder vacío para streaming
+    // Insertar el mensaje del usuarío + un placeholder vacío para streaming
     setMessages((m) => [
       ...m,
       { role: "user", content: text },

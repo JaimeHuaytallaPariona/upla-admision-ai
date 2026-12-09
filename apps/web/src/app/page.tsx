@@ -54,7 +54,7 @@ export default function Home() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-upla-primary bg-white px-3 py-1 text-xs font-semibold text-upla-primary-dark">
                 <span className="h-2 w-2 rounded-full bg-upla-primary animate-pulse"></span>
-                Proceso Ordinario 2027-I . abierto
+                Proceso Ordinarío 2027-I . abierto
               </span>
               <h1 className="mt-4 text-4xl font-bold leading-tight text-upla-primary-darker md:text-5xl">
                 Tu proceso de admisión,{" "}
@@ -181,7 +181,7 @@ export default function Home() {
               Los seis principios de la marca UPLA, vivos en el asistente
             </h2>
             <p className="mt-3 text-upla-ink-700">
-              Nuestro isotipo hexagonal recoge seis simbolos que guian la identidad institucional
+              Nuestro isotipo hexagonal recoge seis simbolos que guían la identidad institucional
               de la Universidad Peruana Los Andes. Cada uno se refleja, con rigor técnico, en el
               diseño de este asistente conversacional.
             </p>
