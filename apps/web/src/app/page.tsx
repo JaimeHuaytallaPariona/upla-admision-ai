@@ -6,39 +6,39 @@ import Link from "next/link";
  * - Solo azul #0063a8 y variantes + blanco como colores de marca
  * - Montserrat como tipografia (secundaria oficial del manual, p.28)
  * - Seccion de los 6 simbolos del isotipo UPLA (p.9 del manual)
- * - Footer con "PERU" (convencion institucional, p.32)
- * - Hexagono como motivo decorativo (base conceptual del isotipo)
+ * - Footer con "PERÚ" (convención institucional, p.32)
+ * - Hexágono como motivo decorativo (base conceptual del isotipo)
  */
 
 const SIMBOLOS = [
   {
     nombre: "Ciencia",
-    descripcion: "Hexagono cientifico: Observacion, Formulacion del problema, Hipotesis, Verificacion, Analisis y Conclusion.",
-    aplicacion: "Fundamenta la arquitectura RAG con citacion normativa verificable.",
+    descripcion: "Hexágono científico: Observación, Formulación del problema, Hipótesis, Verificación, Análisis y Conclusión.",
+    aplicacion: "Fundamenta la arquitectura RAG con citación normativa verificable.",
   },
   {
     nombre: "Cambio",
-    descripcion: "Fuego como transformacion desde la perspectiva del desarrollo humano, social, academico y cultural.",
-    aplicacion: "Rediseno del proceso de admision a traves de automatizacion inteligente.",
+    descripcion: "Fuego como transformación desde la perspectiva del desarrollo humano, social, académico y cultural.",
+    aplicacion: "Rediseño del proceso de admisión a través de automatización inteligente.",
   },
   {
     nombre: "Conocimiento",
-    descripcion: "Libro simbolico que denota la transferencia perenne del saber.",
+    descripcion: "Libro simbólico que denota la transferencia perenne del saber.",
     aplicacion: "Base de conocimiento estructurada: 245 fragmentos del Reglamento, SGC e indicadores.",
   },
   {
-    nombre: "Ensenanza-Aprendizaje",
-    descripcion: "Runa: conexion entre lo humano y lo divino; accion docente y accion estudiante.",
-    aplicacion: "Orquestador multiagente que acompana al postulante paso a paso.",
+    nombre: "Enseñanza-Aprendizaje",
+    descripcion: "Runa: conexión entre lo humano y lo divino; acción docente y acción estudiante.",
+    aplicacion: "Orquestador multiagente que acompaña al postulante paso a paso.",
   },
   {
     nombre: "Identidad andina",
-    descripcion: "Cordillera de los Andes como cuna de nuestra cultura. Triangulo de Pitagoras.",
-    aplicacion: "Asistente disenado para el contexto normativo peruano (Res. 311-2025-CU-UPLA).",
+    descripcion: "Cordillera de los Andes como cuna de nuestra cultura. Triángulo de Pitágoras.",
+    aplicacion: "Asistente diseñado para el contexto normativo peruano (Res. 311-2025-CU-UPLA).",
   },
   {
     nombre: "Respeto",
-    descripcion: "Condor que denota libertad. Habita los Andes y simboliza el patrimonio natural.",
+    descripcion: "Cóndor que denota libertad. Habita los Andes y simboliza el patrimonio natural.",
     aplicacion: "Human-in-the-loop: ante incertidumbre, el sistema no decide, deriva a un asesor.",
   },
 ];
@@ -57,20 +57,20 @@ export default function Home() {
                 Proceso Ordinario 2027-I . abierto
               </span>
               <h1 className="mt-4 text-4xl font-bold leading-tight text-upla-primary-darker md:text-5xl">
-                Tu proceso de admision,{" "}
+                Tu proceso de admisión,{" "}
                 <span className="text-upla-primary">resuelto en segundos.</span>
               </h1>
               <p className="mt-6 text-lg text-upla-ink-700">
-                Nuestro asistente virtual te acompana durante toda la admision: resuelve dudas,
+                Nuestro asistente virtual te acompaña durante toda la admisión: resuelve dudas,
                 te inscribe, te muestra las materias de tu canal, consulta tus resultados y
-                coordina con un asesor cuando lo necesitas - 24 horas, los 7 dias.
+                coordina con un asesor cuando lo necesitas - 24 horas, los 7 días.
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
                   href="/chat"
                   className="rounded-lg bg-upla-primary px-6 py-3 font-semibold text-white shadow-chat transition hover:bg-upla-primary-dark hover:shadow-hover"
                 >
-                  Iniciar conversacion -&gt;
+                  Iniciar conversación -&gt;
                 </Link>
                 <a
                   href="#principios"
@@ -111,15 +111,15 @@ export default function Home() {
               </div>
               <div className="space-y-3 py-4">
                 <div className="rounded-2xl rounded-tl-sm bg-upla-primary-light px-4 py-2.5 text-sm text-upla-ink-900">
-                  Hola. Soy el asistente de admision UPLA. En que te puedo ayudar?
+                  Hola. Soy el asistente de admisión UPLA. ¿En qué te puedo ayudar?
                 </div>
                 <div className="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm bg-upla-primary px-4 py-2.5 text-sm text-white">
-                  Cuando es el examen?
+                  ¿Cuándo es el examen?
                 </div>
                 <div className="rounded-2xl rounded-tl-sm bg-upla-primary-light px-4 py-2.5 text-sm text-upla-ink-900">
-                  El proximo examen de admision es el{" "}
+                  El próximo examen de admisión es el{" "}
                   <strong>7 de marzo de 2027</strong>, presencial en la sede central de
-                  Huancayo. Que carrera estas postulando?{" "}
+                  Huancayo. ¿Qué carrera estás postulando?{" "}
                   <span className="mt-1 block text-[11px] font-mono text-upla-primary">
                     Art. 20 . Res. 311-2025-CU-UPLA
                   </span>
@@ -144,16 +144,16 @@ export default function Home() {
               El asistente cubre todo el embudo
             </h2>
             <p className="mt-3 text-upla-ink-700">
-              Cinco fases del proceso de admision en un solo flujo conversacional.
+              Cinco fases del proceso de admisión en un solo flujo conversacional.
             </p>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-5">
             {[
-              { n: "01", t: "Atencion", d: "Resuelve dudas sobre modalidades, fechas, pagos y requisitos, citando el Reglamento." },
-              { n: "02", t: "Inscripcion", d: "Captura tus datos paso a paso y genera tu codigo de pre-inscripcion." },
-              { n: "03", t: "Examen", d: "Te muestra las asignaturas y ponderacion segun el canal de tu carrera." },
+              { n: "01", t: "Atención", d: "Resuelve dudas sobre modalidades, fechas, pagos y requisitos, citando el Reglamento." },
+              { n: "02", t: "Inscripción", d: "Captura tus datos paso a paso y genera tu código de pre-inscripción." },
+              { n: "03", t: "Examen", d: "Te muestra las asignaturas y ponderación según el canal de tu carrera." },
               { n: "04", t: "Resultados", d: "Consulta tu puntaje y puesto con tu DNI, en tiempo real." },
-              { n: "05", t: "Matricula", d: "Te orienta sobre los pasos post-ingreso y te deriva a Servicios Academicos." },
+              { n: "05", t: "Matrícula", d: "Te orienta sobre los pasos post-ingreso y te deriva a Servicios Académicos." },
             ].map((s) => (
               <div
                 key={s.n}
@@ -182,8 +182,8 @@ export default function Home() {
             </h2>
             <p className="mt-3 text-upla-ink-700">
               Nuestro isotipo hexagonal recoge seis simbolos que guian la identidad institucional
-              de la Universidad Peruana Los Andes. Cada uno se refleja, con rigor tecnico, en el
-              diseno de este asistente conversacional.
+              de la Universidad Peruana Los Andes. Cada uno se refleja, con rigor técnico, en el
+              diseño de este asistente conversacional.
             </p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -209,7 +209,7 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-10 text-center text-xs text-upla-ink-500 italic">
-            Elementos del isotipo UPLA segun el Manual de Marca Institucional
+            Elementos del isotipo UPLA según el Manual de Marca Institucional
             (Registro Indecopi Exp. 952962-2022/DSD, Res. N. 1741-2022-CU).
           </p>
         </div>
@@ -222,15 +222,15 @@ export default function Home() {
             <div className="flex items-center gap-4">
               <img
                 src="/upla-logo-white.png"
-                alt="UPLA Peru"
+                alt="UPLA Perú"
                 width={140}
                 height={46}
                 className="h-11 w-auto min-w-[113px]"
               />
               <div className="flex flex-col">
-                <span className="text-xs font-bold tracking-widest text-white">PERU</span>
+                <span className="text-xs font-bold tracking-widest text-white">PERÚ</span>
                 <span className="text-[11px] text-upla-primary-light/70">
-                  (c) 2026 . Oficina de Admision
+                  (c) 2026 . Oficina de Admisión
                 </span>
               </div>
             </div>
@@ -241,7 +241,7 @@ export default function Home() {
               <a href="mailto:admision@upla.edu.pe" className="hover:text-white transition">
                 admision@upla.edu.pe
               </a>
-              <span className="text-upla-primary-light/60">Huancayo . Peru</span>
+              <span className="text-upla-primary-light/60">Huancayo . Perú</span>
             </div>
           </div>
         </div>

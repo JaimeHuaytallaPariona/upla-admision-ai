@@ -1,11 +1,11 @@
 "use client";
 
 const PHASES = [
-  { id: "atencion", label: "Atención" },
-  { id: "inscripcion", label: "Inscripción" },
+  { id: "atención", label: "Atención" },
+  { id: "inscripción", label: "Inscripción" },
   { id: "examen", label: "Examen" },
   { id: "resultados", label: "Resultados" },
-  { id: "matricula", label: "Matrícula" },
+  { id: "matrícula", label: "Matrícula" },
 ];
 
 export function PhaseIndicator({ current }: { current: string }) {
