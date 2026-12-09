@@ -86,8 +86,7 @@ def rerank(
 
     try:
         texts = [c.get("text", "") for c in candidates]
-        pairs = [(query, t) for t in texts]
-        # TextCrossEncoder.rerank devuelve puntajes paralelos a los pairs
+        # TextCrossEncoder.rerank devuelve puntajes paralelos a los textos (query, text)
         scores = list(model.rerank(query, texts))
         # Anotar + ordenar
         for c, s in zip(candidates, scores):

@@ -25,7 +25,7 @@ def test_13_modalidades():
 
 
 def test_resultado_dni_conocido():
-    r = consultar_resultado("71234567")
+    r = consultar_resultado("99100001")
     assert r is not None
     assert r["estado"] == "ingreso"
     assert r["carrera"] == "Enfermería"

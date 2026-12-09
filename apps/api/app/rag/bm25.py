@@ -18,7 +18,7 @@ import logging
 import math
 import re
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter
 from typing import Any
 
 log = logging.getLogger(__name__)

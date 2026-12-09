@@ -1,8 +1,20 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Paleta oficial UPLA — derivada de upla.edu.pe (azul primario #0063a8).
- * Tokens institucionales reutilizables en todo el frontend.
+ * Paleta oficial UPLA — 100% manual-compliant.
+ *
+ * Fuente: Manual de Marca UPLA (Registro Indecopi Exp: 952962-2022/DSD,
+ * Resolución N° 1741-2022-CU), Oficina de Marketing y Comunicaciones UPLA.
+ *
+ * Reglas:
+ * - Colores oficiales UNICOS: azul #0063A8 y BLANCO (p.17)
+ * - Prohibido usar colores alternativos no definidos (p.20)
+ * - Tipografia secundaria oficial: Montserrat (p.28)
+ *
+ * NOTA: las "paletas secundarias/facultades" del manual (p.18-19) NO aplican
+ * a sistemas transversales como este. Solo se usa primary + variantes
+ * tonales + grises funcionales + semanticos (success/warn/danger) que son
+ * convenciones web universales, no color de marca.
  */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
@@ -10,19 +22,18 @@ const config: Config = {
     extend: {
       colors: {
         upla: {
-          /* Azul primario oficial — meta theme-color de upla.edu.pe */
+          /* AZUL INSTITUCIONAL OFICIAL — Pantone 106-8C / HEX #0063A8 */
           primary: "#0063a8",
           "primary-dark": "#004d82",
           "primary-darker": "#003963",
           "primary-light": "#e6f1f9",
           "primary-lighter": "#f2f7fc",
+          "primary-overlay": "rgba(0, 99, 168, 0.08)",
 
-          /* Acento institucional (ámbar/dorado — mantiene la calidez del branding UPLA) */
-          accent: "#f7b500",
-          "accent-dark": "#d49900",
-          "accent-light": "#fff4d1",
+          /* Blanco institucional (segundo color oficial) */
+          white: "#ffffff",
 
-          /* Escala de grises alineada al diseño limpio institucional */
+          /* Grises funcionales (no de marca, para legibilidad web) */
           "ink-900": "#0f172a",
           "ink-700": "#334155",
           "ink-500": "#64748b",
@@ -30,24 +41,26 @@ const config: Config = {
           "ink-100": "#e2e8f0",
           "ink-50":  "#f8fafc",
 
-          /* Semánticos */
+          /* Semanticos (convenciones web universales, no color de marca) */
           success: "#16a34a",
           warn:    "#eab308",
           danger:  "#dc2626",
 
-          /* Legacy aliases (para no romper componentes v0.4 mientras migran) */
-          navy:    "#004d82",
-          blue:    "#0063a8",
-          sky:     "#3b8fcc",
-          gold:    "#f7b500",
-          cream:   "#f2f7fc",
+          /* Aliases legacy (mantienen compat con componentes previos
+             pero TODOS apuntan al mismo azul oficial o variantes) */
+          navy:    "#004d82",  /* era azul navy, ahora primary-dark */
+          blue:    "#0063a8",  /* el oficial */
+          sky:     "#3b8fcc",  /* variante clara calculada */
           charcoal:"#0f172a",
           ink:     "#0f172a",
+          cream:   "#f2f7fc",
         },
       },
       fontFamily: {
-        sans:    ["Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-        display: ["Inter", "system-ui", "sans-serif"],
+        /* Tipografia secundaria OFICIAL del manual (p.28).
+           Woodford Bourne es primaria pero no viable web. */
+        sans:    ["Montserrat", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["Montserrat", "system-ui", "sans-serif"],
       },
       boxShadow: {
         chat:  "0 4px 24px rgba(0, 99, 168, 0.10)",
@@ -60,6 +73,8 @@ const config: Config = {
       backgroundImage: {
         "upla-hero": "linear-gradient(135deg, #003963 0%, #0063a8 50%, #3b8fcc 100%)",
         "upla-soft": "linear-gradient(180deg, #ffffff 0%, #f2f7fc 100%)",
+        /* Patron hexagonal sutil para landing */
+        "upla-hex": "url('/upla-hex-pattern.svg')",
       },
     },
   },

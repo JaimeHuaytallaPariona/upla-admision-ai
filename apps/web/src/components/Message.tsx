@@ -9,7 +9,7 @@ export function Message({ msg }: { msg: ChatMessage }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && (
-        <div className="mr-3 mt-1 grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-upla-primary shadow-sm ring-2 ring-upla-primary-light">
+        <div className="mr-3 mt-1 grid h-9 w-9 flex-shrink-0 place-items-center bg-upla-primary shadow-sm upla-hex">
           <img
             src="/upla-logo-iso.png"
             alt="Asistente UPLA"
@@ -36,7 +36,7 @@ export function Message({ msg }: { msg: ChatMessage }) {
             <ul className="space-y-1">
               {msg.citations.map((c, i) => (
                 <li key={i} className="flex items-start gap-1.5 text-upla-primary">
-                  <span className="text-upla-accent">▸</span>
+                  <span className="text-upla-primary-dark">▸</span>
                   <span className="font-mono text-[11px]">{c.citation}</span>
                 </li>
               ))}
@@ -55,7 +55,7 @@ export function Message({ msg }: { msg: ChatMessage }) {
               </span>
             )}
             {msg.requires_handoff && (
-              <span className="rounded bg-upla-accent-light px-1.5 py-0.5 font-medium text-upla-accent-dark">
+              <span className="rounded border border-upla-primary-dark bg-white px-1.5 py-0.5 font-medium text-upla-primary-dark">
                 → derivar a humano
               </span>
             )}

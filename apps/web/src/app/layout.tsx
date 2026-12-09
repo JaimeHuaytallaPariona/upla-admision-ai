@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <img
                 src="/upla-logo-full.png"
                 alt="UPLA — Universidad Peruana Los Andes"
-                className="h-10 w-auto transition-transform group-hover:scale-[1.02]"
+                className="h-10 w-auto min-w-[113px] transition-transform group-hover:scale-[1.02]"
               />
               <span className="hidden sm:inline-block rounded-full border border-upla-primary-light bg-upla-primary-lighter px-3 py-1 text-xs font-semibold text-upla-primary">
                 Admisión AI

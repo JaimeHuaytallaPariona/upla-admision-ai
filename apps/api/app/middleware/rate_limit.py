@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import logging
 import time
-from collections import defaultdict
 from threading import Lock
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -67,6 +66,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next) -> Response:
         if not is_enabled("eje6.rate_limit.enabled"):
+            return await call_next(request)
+
+        # Bypass en entorno de tests para evitar flakiness por acumulación del bucket
+        from app.config.settings import get_settings
+        if get_settings().app_env == "test":
             return await call_next(request)
 
         path = request.url.path

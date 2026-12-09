@@ -1,160 +1,208 @@
-# Guía de rebranding institucional UPLA
+# Guia de identidad visual UPLA — Manual-compliant
 
-**Versión:** 1.0 · 2 de diciembre de 2026
+**Version:** 2.0 (manual-compliant) · 8 de diciembre de 2026
 **Alcance:** apps/web (frontend Next.js 14 + Tailwind)
-**Fuente:** [upla.edu.pe](https://upla.edu.pe/) — meta theme-color confirmado `#0063a8`
+**Fuente autoritativa:** Manual de Marca Identidad Institucional de la
+Universidad Peruana Los Andes (Registro Indecopi Exp. 952962-2022/DSD,
+Resolucion N. 15-2022-AU, Resolucion N. 1741-2022-CU). Oficina de
+Marketing y Comunicaciones UPLA, diciembre 2022.
 
-Este documento es la fuente de verdad para la identidad visual del sistema.
-Cualquier cambio a colores, tipografía o logos debe pasar por aquí primero y
-después aplicarse al código (`tailwind.config.ts` + `globals.css`).
-
----
-
-## 1. Paleta oficial
-
-### Color primario
-
-| Token | Hex | Uso |
-|---|---|---|
-| `upla-primary` | `#0063a8` | Color institucional — CTAs, enlaces activos, bordes y rings de foco, chips del bot |
-| `upla-primary-dark` | `#004d82` | Hover de botones primarios, headers, íconos énfasis |
-| `upla-primary-darker` | `#003963` | Títulos principales, fondo del footer, texto sobre fondos claros |
-| `upla-primary-light` | `#e6f1f9` | Fondo de chat bubbles del asistente, badges informativos |
-| `upla-primary-lighter` | `#f2f7fc` | Fondos sutiles, zonas de énfasis bajo |
-
-### Acento institucional
-
-| Token | Hex | Uso |
-|---|---|---|
-| `upla-accent` | `#f7b500` | CTAs secundarios, badges "nuevo", citas destacadas |
-| `upla-accent-dark` | `#d49900` | Hover del acento, notificaciones |
-| `upla-accent-light` | `#fff4d1` | Fondo de badges de derivación a humano |
-
-### Escala neutra (ink)
-
-| Token | Hex | Uso |
-|---|---|---|
-| `upla-ink-900` | `#0f172a` | Texto principal (body) |
-| `upla-ink-700` | `#334155` | Texto secundario, botones outline |
-| `upla-ink-500` | `#64748b` | Texto terciario, metadata, captions |
-| `upla-ink-300` | `#cbd5e1` | Bordes de inputs y cards |
-| `upla-ink-100` | `#e2e8f0` | Bordes sutiles, divisores |
-| `upla-ink-50`  | `#f8fafc` | Fondo general de la app |
-
-### Semánticos
-
-| Token | Hex | Uso |
-|---|---|---|
-| `upla-success` | `#16a34a` | Estados OK, fase completada |
-| `upla-warn` | `#eab308` | Advertencias |
-| `upla-danger` | `#dc2626` | Errores, acciones destructivas |
-
-### Aliases legacy
-
-Se mantienen `upla-navy`, `upla-blue`, `upla-gold`, `upla-cream`, `upla-ink`
-remapeados a la paleta oficial para no romper componentes previos a v0.6.
-Nuevos componentes deben usar tokens `primary`/`accent`/`ink-*`.
+**Cambio respecto a v1.0:** la version inicial del rebranding usaba un
+acento ambar/dorado (`#f7b500`) que NO esta codificado en el manual
+oficial. Esta version 2.0 elimina toda referencia a colores no permitidos
+e incorpora los elementos simbolicos del isotipo documentados en la
+pagina 9 del manual.
 
 ---
 
-## 2. Tipografía
+## 1. Colores oficiales
 
-- **Familia:** Inter (Google Fonts), pesos 400, 500, 600, 700, 800.
-- **Fallback:** `system-ui, -apple-system, Segoe UI, Roboto, sans-serif`.
-- **Heading display:** Inter 700-800 para títulos de hero y secciones.
-- **Body:** Inter 400 / 500.
-- **Mono (chips de agente, citas):** fuente mono del sistema.
+### Unicos colores de marca permitidos
 
-Carga vía `<link>` en `layout.tsx`. No se usan fuentes de pago.
+Segun pagina 17 del manual, los colores oficiales UPLA son dos:
+
+| Token | Valor | Uso |
+|---|---|---|
+| **upla-primary** | **HEX `#0063A8`** · Pantone 106-8C · CMYK 100/53/0/0 · RGB 0/99/168 | Color institucional oficial unico |
+| **upla-white** | `#FFFFFF` | Fondo institucional, fondos de contraste |
+
+### Variantes tonales derivadas (permitidas por legibilidad web)
+
+| Token | Hex | Uso |
+|---|---|---|
+| `upla-primary-dark` | `#004d82` | Hover de botones, titulos, contornos fuertes |
+| `upla-primary-darker` | `#003963` | Fondos oscuros (footer), texto de maxima jerarquia |
+| `upla-primary-light` | `#e6f1f9` | Fondos de highlight, chat bubbles del asistente |
+| `upla-primary-lighter` | `#f2f7fc` | Fondos de seccion |
+
+### Grises funcionales (no de marca)
+
+Son convenciones web universales para legibilidad, no color de marca:
+`ink-900`, `ink-700`, `ink-500`, `ink-300`, `ink-100`, `ink-50`.
+
+### Semanticos (no de marca)
+
+Convenciones universales para estados:
+- `upla-success` (`#16a34a`) — estado OK
+- `upla-warn` (`#eab308`) — advertencia (NO usar como acento decorativo)
+- `upla-danger` (`#dc2626`) — error
+
+### Colores PROHIBIDOS explicitamente
+
+Segun pagina 20 del manual:
+- Degrades o efectos en el color del logo
+- Colores alternativos no definidos
+- **El acento ambar/dorado `#f7b500` NO esta en el manual y queda prohibido** en este sistema.
+- Las "paletas secundarias por facultades" (p. 18-19 del manual) no aplican a sistemas transversales como este.
+
+---
+
+## 2. Tipografia
+
+### Tipografia oficial
+
+Segun p. 27-28 del manual:
+
+| Rol | Fuente oficial | Disponibilidad web | Decision |
+|---|---|---|---|
+| Primaria | Woodford Bourne (Fina, Negra, Ultra) | **No disponible en Google Fonts** (comercial) | No viable en web |
+| Secundaria | Geomanist, Goldplay Alt Black Italic, **Montserrat Semibold Italic** | Montserrat SI esta en Google Fonts | **Se usa Montserrat** |
+
+### Carga en web
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+```
+
+Woodford Bourne queda documentada como la fuente para materiales impresos
+oficiales (afiches, documentos institucionales, cartoneria), que no son
+alcance de este sistema web.
 
 ---
 
 ## 3. Logos
 
-Los 3 archivos oficiales viven en `apps/web/public/`:
+### Versiones oficiales usadas
 
-| Archivo | Dimensión | Uso | Ejemplo en código |
+| Archivo | Dimension | Uso | Referencia manual |
 |---|---:|---|---|
-| `upla-logo-iso.png` | 46×51 | Header, avatar del bot, favicon, chat preview | `<Image src="/upla-logo-iso.png" width={40} height={40} />` |
-| `upla-logo-full.png` | 401×139 | Open Graph (previews al compartir), header expandido en pantallas grandes | `metadata.openGraph.images[0].url` |
-| `upla-logo-white.png` | 400×138 | Footer sobre fondo `upla-primary-darker`, overlays sobre imágenes | `<Image src="/upla-logo-white.png" className="h-10 w-auto" />` |
+| `upla-logo-full.png` | 401x139 | Header institucional, Open Graph | Original horizontal (p. 10) |
+| `upla-logo-iso.png` | 46x51 | Avatar del asistente, favicon, dentro de hexagono | Logo digital (p. 33) |
+| `upla-logo-white.png` | 400x138 | Footer sobre fondo primary-darker | Version invertida (p. 11) |
 
-Fuente: descargados desde upla.edu.pe en nov/2026. Para actualizarlos, ir a la
-web oficial y reemplazar en su lugar (no renombrar).
+### Reglas obligatorias
+
+1. **Area de reserva** (p. 29): respetar margen minimo alrededor del logo
+   igual a la mitad del ancho del hexagono. Implementado en header con
+   `padding` adecuado.
+
+2. **Tamano minimo** (p. 30):
+   - Formato horizontal: minimo 40 mm fisico / **113 px digital**.
+     Enforced via `min-w-[113px]` en el `<img>` del header.
+   - Formato vertical: minimo 10 mm / 25 px.
+
+3. **Proporciones aureas** (p. 31): no deformar, no girar, no cambiar
+   escala en un eje.
+
+4. **Modificaciones prohibidas** (p. 20):
+   - No cambiar colores del logo
+   - No agregar sombras, degrades o efectos
+   - No separar los elementos (isotipo + texto)
+   - No cambiar tipografia del texto del logo
+   - No cambiar composicion ni proporciones
 
 ---
 
-## 4. Shadows y efectos
+## 4. Elementos simbolicos del isotipo
 
-| Token | Definición | Uso |
+Segun p. 9 del manual, el isotipo UPLA incorpora seis simbolos. La landing
+los documenta en la seccion "Los seis principios de la marca UPLA, vivos
+en el asistente":
+
+| Simbolo | Significado | Aplicacion en el asistente |
 |---|---|---|
-| `shadow-chat` | `0 4px 24px rgba(0, 99, 168, 0.10)` | Tarjetas del chat, previews |
-| `shadow-card` | sombra Tailwind estándar con tinte | Cards de embudo, StatCards |
-| `shadow-hover` | `0 6px 20px rgba(0, 99, 168, 0.15)` | Hover de CTAs primarios |
-
-Gradients:
-- `bg-upla-hero`: `linear-gradient(135deg, #003963 0%, #0063a8 50%, #3b8fcc 100%)` para heros oscuros
-- `bg-upla-soft`: `linear-gradient(180deg, #ffffff 0%, #f2f7fc 100%)` para fondos de página claros
-
----
-
-## 5. Metadata y PWA
-
-`layout.tsx` declara:
-
-- `themeColor: "#0063a8"` (viewport) — color de la barra del navegador móvil
-- `icons.icon`: `/upla-logo-iso.png` — favicon
-- `icons.apple`: `/upla-logo-iso.png` — ícono al agregar a pantalla iOS
-- `openGraph.images[0].url`: `/upla-logo-full.png` (400×100)
-- `applicationName`: "UPLA Admisión AI"
-- `keywords`: UPLA, Universidad Peruana Los Andes, admisión, asistente virtual, chatbot admisión, Huancayo
-- `locale`: `es_PE`
+| Ciencia (hexagono) | Metodo cientifico: 6 pasos | Arquitectura RAG con citacion verificable |
+| Cambio (fuego) | Transformacion del desarrollo humano y academico | Rediseno del proceso de admision via IA |
+| Conocimiento (libro) | Transferencia perenne del saber | 245 chunks estructurados del Reglamento y SGC |
+| Ensenanza-aprendizaje (runa) | Conexion humano-divino | Orquestador multiagente que acompana al postulante |
+| Identidad andina (cordillera/triangulo) | Cultura andina, geometria pitagorica | Asistente para contexto normativo peruano |
+| Respeto (condor) | Libertad y patrimonio natural | Human-in-the-loop: deriva ante incertidumbre |
 
 ---
 
-## 6. Accesibilidad
+## 5. Motivo hexagonal como elemento decorativo
 
-- Contraste `upla-primary (#0063a8)` sobre blanco: **AA** (ratio 6.12:1)
-- Contraste `upla-primary-darker (#003963)` sobre blanco: **AAA** (ratio 11.3:1)
-- Contraste `upla-accent (#f7b500)` sobre `upla-primary-darker`: AA en títulos
-- `:focus-visible` tiene outline `upla-primary` de 2px con offset de 2px
-- Selección de texto usa `upla-primary` al 18% para feedback visual
+El hexagono es la forma base del isotipo y representa el metodo cientifico.
+Se incorpora al diseno web como:
 
----
+- **Avatares del bot**: `.upla-hex` aplica `clip-path` hexagonal a divs
+  con `aspect-ratio: 1`
+- **Marcadores numericos** (en seccion de los 6 principios)
+- **Patron de fondo opcional**: clase `.upla-hex-bg` con gradient tiles
 
-## 7. Dark mode
-
-**No implementado en v0.6.** Si se habilita en el futuro, usar la variante
-derivada:
+### CSS de la forma hexagonal
 
 ```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --upla-ink-900: #f8fafc;
-    --upla-ink-50:  #0f172a;
-    /* primary y accent se mantienen; aumentar luminosidad del light a #1e3a56 */
-  }
+.upla-hex {
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+  aspect-ratio: 1;
 }
 ```
 
 ---
 
-## 8. Checklist para nuevos componentes
+## 6. Convencion institucional "PERU"
 
-Al crear un componente visible nuevo:
+Segun p. 32 del manual, cuando la marca se usa para "difusion en el
+exterior donde la marca tenga participacion", debe acompanarse de la
+palabra **PERU**. Aplica para "congresos, presentaciones y ferias en el
+exterior".
 
-- [ ] ¿Usa tokens `upla-*` en vez de hex literales?
-- [ ] ¿El botón primario usa `bg-upla-primary` + `hover:bg-upla-primary-dark` + `shadow-chat`?
-- [ ] ¿El texto principal usa `text-upla-ink-900` o un token derivado?
-- [ ] ¿Los links usan `text-upla-primary` + `hover:text-upla-primary-dark`?
-- [ ] ¿Los estados de foco son visibles (heredan `:focus-visible` global)?
-- [ ] ¿Hay un alt descriptivo en cada `<Image>`?
-- [ ] ¿El componente se ve bien en pantallas ≤ 375px (sm)?
+Nuestro sistema sera accedido desde internet por postulantes de la region
+y potencialmente desde otros paises. Por conformidad con esta convencion:
+el footer incluye la palabra PERU bajo el logo blanco.
 
 ---
 
-## Historial
+## 7. Accesibilidad
 
-| Versión | Fecha | Cambio |
+- Contraste `upla-primary (#0063a8)` sobre blanco: **AA** (ratio 6.12:1)
+- Contraste `upla-primary-darker (#003963)` sobre blanco: **AAA** (ratio 11.3:1)
+- `:focus-visible` tiene outline `upla-primary` de 2px con offset de 2px
+- Seleccion de texto usa `upla-primary` al 18% para feedback visual
+- Tamano minimo del logo digital: 113 px (cumple con manual p. 30)
+
+---
+
+## 8. Checklist para nuevos componentes
+
+- [ ] Usa SOLO `upla-primary*` o `upla-ink-*` para colores institucionales
+- [ ] Si necesita acento, usa `upla-primary-dark` o `upla-primary-darker` (NO colores alternativos)
+- [ ] Tipografia body: `font-sans` (Montserrat)
+- [ ] Logos cumplen tamano minimo (113px horizontal, 25px vertical)
+- [ ] No deforma, no gira, no cambia composicion del logo
+- [ ] Si usa hexagono decorativo: aplicar `.upla-hex` no reinventar
+- [ ] Alt descriptivo en cada `<img>` con el logo
+
+---
+
+## 9. Historial
+
+| Version | Fecha | Cambio |
 |---|---|---|
-| 1.0 | 2026-12-02 | Rebranding inicial a paleta oficial UPLA (`#0063a8`) + 3 logos |
+| 2.0 | 2026-12-08 | Manual-compliant: eliminado acento `#f7b500`, Montserrat como tipografia, hexagono decorativo, 6 simbolos del isotipo en landing, "PERU" en footer |
+| 1.0 | 2026-12-02 | Rebranding inicial con paleta #0063a8 + 3 logos (revisada en v2.0) |
+
+---
+
+## 10. Autoridad de referencia
+
+Para cualquier duda o aplicacion no documentada, consultar con la Oficina
+de Marketing y Comunicaciones de la Universidad Peruana Los Andes
+(comunicaciones@upla.edu.pe).
+
+El Manual de Marca Identidad Institucional de la UPLA tiene validez
+institucional por:
+- Resolucion de Asamblea Universitaria N. 15-2022-AU
+- Resolucion de Consejo Universitario N. 1741-2022-CU
+- Registro Indecopi Exp. 952962-2022/DSD
