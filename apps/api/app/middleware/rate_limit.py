@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import logging
 import time
-from collections import defaultdict
 from threading import Lock
 
 from starlette.middleware.base import BaseHTTPMiddleware

@@ -214,7 +214,7 @@ def post_message_stream(
                     identity=identity,
                     identity_level=session.identity_level,
                 )
-            except Exception as e:
+            except Exception:
                 log.exception("Fallo orchestrator en /stream (special flow)")
                 result = {
                     "reply": "Lo siento, tengo un problema técnico. Intenta otra vez.",
