@@ -155,3 +155,4 @@ Cinco adendas sobre v0.3.0 para elevar el nivel técnico y perceptivo del sistem
 - Orquestador con intent router heurístico + fallback LLM
 - Frontend Next.js 14 con chat + panel legacy
 - Dockerización completa (compose con api, web, postgres)
+
