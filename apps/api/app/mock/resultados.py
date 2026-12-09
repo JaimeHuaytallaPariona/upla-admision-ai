@@ -1,9 +1,13 @@
-"""Datos ficticios de postulantes y resultados para la demo."""
+"""Datos ficticios de postulantes y resultados para la demo.
+
+Todos los DNIs están en el rango sintético 99XXXXXXX, fuera del rango asignado por RENIEC, para cumplimiento estricto de la Ley N.° 29733.
+Los nombres son combinaciones inventadas; no corresponden a personas reales.
+"""
 import hashlib
 
 # Base de postulantes ficticios indexados por DNI
 POSTULANTES_DEMO = {
-    "71234567": {
+    "99100001": {
         "codigo": "UPLA-2026-A4F2E1",
         "nombres": "María Alejandra",
         "apellidos": "Quispe Yauri",
@@ -14,7 +18,7 @@ POSTULANTES_DEMO = {
         "puesto": 12,
         "fecha_resultados": "9 de marzo de 2027",
     },
-    "72345678": {
+    "99100002": {
         "codigo": "UPLA-2026-B7C3D9",
         "nombres": "Carlos Daniel",
         "apellidos": "Huamán Aliaga",
@@ -25,7 +29,7 @@ POSTULANTES_DEMO = {
         "puesto": 145,
         "fecha_resultados": "9 de marzo de 2027",
     },
-    "73456789": {
+    "99100003": {
         "codigo": "UPLA-2026-C9E4F2",
         "nombres": "Rosa Milagros",
         "apellidos": "Chávez Poma",
@@ -36,7 +40,7 @@ POSTULANTES_DEMO = {
         "puesto": 3,
         "fecha_resultados": "9 de marzo de 2027",
     },
-    "74567890": {
+    "99100004": {
         "codigo": "UPLA-2026-D1A8B6",
         "nombres": "Javier Antonio",
         "apellidos": "Rojas Mendoza",
@@ -47,7 +51,7 @@ POSTULANTES_DEMO = {
         "puesto": None,
         "fecha_resultados": "9 de marzo de 2027",
     },
-    "75678901": {
+    "99100005": {
         "codigo": "UPLA-2026-E5F2A3",
         "nombres": "Luz Angélica",
         "apellidos": "Pariona Castro",

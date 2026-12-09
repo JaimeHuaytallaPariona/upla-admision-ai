@@ -262,7 +262,7 @@ Disparador: *"Quiero inscribirme"* → `inscription_agent` entra en modo captura
 Pregunta: *"¿Qué materias entran para Medicina?"* → `exam_agent` infiere canal V → recupera la ponderación → responde con tabla + cronograma.
 
 ### 4. Resultados autenticados
-Pregunta: *"¿Ingresé?"* → `results_agent` solicita DNI → valida contra `mock/resultados.py` → responde con puntaje y puesto. DNIs de demo: **71234567**, **72345678**, **73456789**, **74567890**, **75678901**.
+Pregunta: *"¿Ingresé?"* → `results_agent` solicita DNI → valida contra `mock/resultados.py` → responde con puntaje y puesto. DNIs de demo: **99100001**, **99100002**, **99100003**, **99100004**, **99100005**.
 
 ### 5. Matrícula (fuera de ámbito, deriva)
 Pregunta: *"¿Cómo me matriculo?"* → `matricula_agent` informa y deriva a Servicios Académicos.
@@ -314,7 +314,7 @@ Secuencia sugerida para una demo ejecutiva de 10 minutos:
 2. **Iniciar chat** → *"¿Cuáles son las modalidades?"* → observar las citas al Reglamento.
 3. *"¿Qué materias entran para Medicina?"* → mostrar la detección de canal.
 4. *"Quiero inscribirme"* → completar el flujo paso a paso.
-5. *"¿Ingresé? Mi DNI es 73456789"* → resultado positivo con puntaje.
+5. *"¿Ingresé? Mi DNI es 99100003"* → resultado positivo con puntaje.
 6. *"Necesito hablar con una persona"* → derivación registrada.
 7. **Panel admin** (`/panel`) — mostrar KPIs, observaciones y la pre-inscripción generada.
 
