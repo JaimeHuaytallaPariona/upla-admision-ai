@@ -92,10 +92,22 @@ def generate_embeddings_openai(texts: List[str]) -> List[List[float]]:
 
 
 def generate_embeddings_local(texts: List[str]) -> List[List[float]]:
-    """Genera embeddings con modelo local (sentence-transformers)."""
-    from sentence_transformers import SentenceTransformer
-    model = SentenceTransformer(DEFAULT_EMBEDDING_MODEL)
-    return model.encode(texts, normalize_embeddings=True).tolist()
+    """Genera embeddings con modelo local.
+
+    Prefiere fastembed (ONNX, sin PyTorch) — es el mismo backend que usa
+    app/rag/embedder.py en runtime, así que los vectores quedan alineados
+    dimensión-por-dimensión con los que produce el chat en vivo. Si fastembed
+    no está disponible (ej. corriendo el script fuera del contenedor), cae
+    a sentence-transformers como fallback.
+    """
+    try:
+        from fastembed import TextEmbedding
+        model = TextEmbedding(model_name=DEFAULT_EMBEDDING_MODEL)
+        return [list(e) for e in model.embed(texts)]
+    except ImportError:
+        from sentence_transformers import SentenceTransformer
+        model = SentenceTransformer(DEFAULT_EMBEDDING_MODEL)
+        return model.encode(texts, normalize_embeddings=True).tolist()
 
 
 def upsert_pgvector(chunks: List[Dict[str, Any]], embeddings: List[List[float]], conn_str: str):
