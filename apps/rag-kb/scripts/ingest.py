@@ -48,6 +48,83 @@ def iter_chunks(path: Path) -> Iterator[Dict[str, Any]]:
                 raise
 
 
+def _to_chunk(raw: Dict[str, Any]) -> Dict[str, Any] | None:
+    """Normaliza un registro JSONL a chunk indexable (con id, text, citation).
+
+    Espeja la función equivalente en app.rag.store para que el script de ingesta
+    externo pueda procesar jsonl con formato alternativo (modalidad_id, canal_id)
+    que no tienen 'id'/'text' directos. Debe mantenerse en sync con store._to_chunk.
+    """
+    if "id" in raw and "text" in raw:
+        return raw
+
+    if "modalidad_id" in raw:
+        mid = str(raw["modalidad_id"])
+        parts = [f"Modalidad: {raw.get('nombre', mid)}."]
+        if raw.get("articulo_fuente"):
+            parts.append(f"Fuente normativa: {raw['articulo_fuente']}.")
+        if raw.get("aplica_a"):
+            parts.append(f"Aplica a: {raw['aplica_a']}.")
+        if raw.get("requisitos_base"):
+            parts.append(f"Requisitos base: {'; '.join(str(x) for x in raw['requisitos_base'])}.")
+        if raw.get("requisitos_especificos"):
+            parts.append(f"Requisitos especificos: {'; '.join(str(x) for x in raw['requisitos_especificos'])}.")
+        if raw.get("excepciones_programa"):
+            parts.append(f"Excepciones por programa: {raw['excepciones_programa']}.")
+        if raw.get("ingreso_directo") is not None:
+            parts.append(f"Ingreso directo: {'si' if raw['ingreso_directo'] else 'no'}.")
+        if raw.get("beneficios_economicos"):
+            parts.append(f"Beneficios economicos: {raw['beneficios_economicos']}.")
+        if raw.get("notas"):
+            parts.append(f"Notas: {raw['notas']}.")
+        text = " ".join(parts)
+        return {
+            "id": f"MOD-{mid.upper()}",
+            "text": text,
+            "citation": f"Catalogo oficial de modalidades UPLA - {raw.get('nombre', mid)}",
+            "source": "Catalogo de modalidades UPLA",
+            "source_type": "catalogo_modalidad",
+            "topic": "modalidad",
+            "modalidades_aplicables": [mid],
+            "canales_aplicables": ["todos"],
+            "sensitivity": "public",
+            "version": "1.0",
+        }
+
+    if "canal_id" in raw:
+        cid = str(raw["canal_id"])
+        parts = [f"Canal {cid}."]
+        if raw.get("carreras"):
+            parts.append(f"Carreras del canal: {', '.join(str(x) for x in raw['carreras'])}.")
+        if raw.get("asignaturas"):
+            asigs = []
+            for a in raw["asignaturas"]:
+                if isinstance(a, dict):
+                    asigs.append(f"{a.get('nombre','?')} (ponderacion {a.get('ponderacion','?')})")
+                else:
+                    asigs.append(str(a))
+            parts.append(f"Composicion del examen: {', '.join(asigs)}.")
+        if raw.get("duracion_examen"):
+            parts.append(f"Duracion del examen: {raw['duracion_examen']}.")
+        if raw.get("articulo_fuente"):
+            parts.append(f"Fuente normativa: {raw['articulo_fuente']}.")
+        text = " ".join(parts)
+        return {
+            "id": f"CAN-{cid.upper()}",
+            "text": text,
+            "citation": f"Catalogo oficial de canales UPLA - Canal {cid}",
+            "source": "Catalogo de canales UPLA",
+            "source_type": "catalogo_canal",
+            "topic": "canal_examen",
+            "modalidades_aplicables": ["todas"],
+            "canales_aplicables": [cid],
+            "sensitivity": "public",
+            "version": "1.0",
+        }
+
+    return None
+
+
 def normalize_chunk_for_embedding(chunk: Dict[str, Any]) -> str:
     """
     Prepara el texto que entra al embedding model.
@@ -245,8 +322,10 @@ def main():
             continue
         log.info(f"Ingiriendo {src.name}…")
 
-        chunks = list(iter_chunks(src))
-        log.info(f"  {len(chunks)} chunks encontrados")
+        raw_items = list(iter_chunks(src))
+        chunks = [c for c in (_to_chunk(r) for r in raw_items) if c is not None]
+        skipped = len(raw_items) - len(chunks)
+        log.info(f"  {len(chunks)} chunks normalizados" + (f" ({skipped} omitidos sin id/text)" if skipped else ""))
 
         if args.dry_run:
             log.info("  (dry-run: sin indexar)")

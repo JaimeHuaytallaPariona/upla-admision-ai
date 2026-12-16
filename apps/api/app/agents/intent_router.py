@@ -49,16 +49,20 @@ HEURISTICS = {
         r"\b(hablar con|asesor|persona|humano|agente|representante)\b",
         r"\b(reclamo|queja|molesto|molesta|frustrad|no (puedo|logro)|no funciona)\b",
     ],
+    # fechas ANTES que inscripcion y canales:
+    # - "cuando es el examen" -> fechas, no canales
+    # - "hasta cuando puedo inscribirme" -> fechas, no inscripcion (bug observado en piloto 16-dic-2026)
+    # La primera regla captura preguntas temporales aunque mencionen verbos de inscripcion/pago/matricula.
+    "fechas": [
+        r"\b(hasta cuando|hasta que (fecha|dia|momento)|cuando (puedo|debo|tengo que)|a partir de cuando)\b",
+        r"\b(cuando|fecha|fechas|cronograma|calendario|plazo|vence|a que hora|en que fecha|proximo examen|proxima|proximo)\b",
+    ],
     # Solo intencion CLARA de iniciar una inscripcion, no preguntas informativas
     "inscripcion": [
         r"\b(quiero|deseo|necesito|voy a) (inscribir|registrar|postular|aplicar)",
         r"\bme gustaria (inscribir|registrar|postular)",
         r"\b(empezar|iniciar|comenzar|arrancar) (mi |la |una |el proceso de )?inscripcion",
         r"\b(inscribir|registrar)me\b",
-    ],
-    # fechas ANTES que canales: "cuando es el examen" -> fechas, no canales
-    "fechas": [
-        r"\b(cuando|fecha|fechas|cronograma|calendario|plazo|vence|a que hora|en que fecha|proximo examen|proxima|proximo)\b",
     ],
     "pago": [
         r"\b(pago|pagar|monto|costo|precio|tarifa|inversion|derecho de admision|cuanto cuesta|cuanto es|cuanto pago)\b",

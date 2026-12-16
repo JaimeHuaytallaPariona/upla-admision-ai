@@ -61,11 +61,13 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+      # wget --spider es sensible al User-Agent y a no-body; usamos GET normal
+      # y descartamos el output. Si el proceso no responde, exit != 0.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3000 || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
+      start_period: 45s
 
   # Prometheus/Grafana: OPCIONALES en prod. En CPX12 (2GB RAM) consumen
   # ~400MB que podemos ahorrar. Quedan definidos pero NO arrancan por default

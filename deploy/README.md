@@ -274,3 +274,19 @@ sudo crontab -e
 | **Total** | **~€9-14/mes** |
 
 Durante el piloto puede subir si hay más tráfico; Anthropic cobra por tokens reales, no por quota fija.
+
+---
+
+## Lecciones aprendidas del primer despliegue (16-dic-2026)
+
+Resueltos durante el primer deploy, documentados para futuros:
+
+1. **POSTGRES_PASSWORD debe ser URL-safe.** `openssl rand -base64 32` incluye `/`, `+`, `=` que rompen el parseo de `DATABASE_URL`. Usar `openssl rand -hex 24` (48 chars hex).
+2. **No usar `!reset` de Docker Compose en el override.** Vacía la lista de ports pero no agrega las nuevas entradas (bug de interpretación). Mejor: dejar que ports del base bindeen en `0.0.0.0` y proteger con UFW (que ya bloquea todo menos 22/80/443). Postgres/API/web quedan escuchando en 0.0.0.0 pero inalcanzables desde internet.
+3. **Variables del `.env.prod` requieren `set -a; source .env.prod; set +a`** antes del `docker compose up` para que la interpolación `${VAR}` funcione en los compose files. `--env-file` solo las pasa al container, no al evaluador de compose.
+4. **Bootstrap del api carga embeddings en memoria.** Si `kb_chunks` está vacía al primer arranque, intenta ingerir ~250 chunks + generar embeddings con fastembed en RAM — pico de 1.5+ GB que mata al api en CPX12 (2 GB). Pre-ingestar con `docker compose run --rm api python /rag-kb/scripts/ingest.py --all` ANTES de levantar el servicio uvicorn evita el OOM.
+5. **Caddy debe traducir `/api/*` → `/api/v1/*`** porque el backend FastAPI monta sus rutas bajo `/api/v1/*` pero el bundle del frontend (que corre en el browser detrás de Caddy) hace fetch a `/api/*` relativo. Dos handles en el Caddyfile: el primero `/api/v1/*` passthrough directo, el segundo `/api/*` con `uri replace /api /api/v1 1`.
+6. **Swap de 2 GB es imprescindible en CPX12.** Fastembed al cargar BAAI/bge-small-en-v1.5 hace picos de memoria. `fallocate -l 2G /swapfile && mkswap /swapfile && swapon /swapfile` + agregar a `/etc/fstab`. SIN swap, `mem_limit` de Docker mata el proceso antes de que el kernel use swap.
+7. **Volumen de Postgres se llama `postgres_data`, no `pgdata`.** Si el password del `.env.prod` cambia tras el primer arranque, hay que borrar el volume real (`docker volume rm upla-admision-ai_postgres_data`) o hacer `ALTER USER upla WITH PASSWORD '...'` desde dentro del container usando la trust-auth local.
+
+Si tenés uno de estos síntomas, salteá los pasos de diagnóstico; el fix suele ser aplicar directamente la receta correspondiente.
