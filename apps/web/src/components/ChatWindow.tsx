@@ -112,26 +112,57 @@ export function ChatWindow() {
         },
       );
     } catch (e: any) {
-      setMessages((m) => {
-        const copy = [...m];
-        const last = copy[copy.length - 1];
-        if (last && last.role === "assistant" && !last.content) {
-          copy[copy.length - 1] = {
-            role: "assistant",
-            content: `Ups, tuve un problema para conectar con el servidor. ${e?.message ?? ""}`,
-            agent: "error",
-            confidence: 0,
-          };
-        } else {
-          copy.push({
-            role: "assistant",
-            content: `Ups, tuve un problema para conectar con el servidor. ${e?.message ?? ""}`,
-            agent: "error",
-            confidence: 0,
-          });
-        }
-        return copy;
-      });
+      // Fallback no-streaming: algunos proxies/tunnels (cloudflared quick tunnels,
+      // ciertos corporate proxies) bufferean o cortan SSE sobre POST. Si el stream
+      // falla, reintentamos contra /chat (no-streaming) para que el chat siga vivo.
+      try {
+        const final = await sendChat({
+          session_id: sessionId ?? undefined,
+          message: text,
+        });
+        setSessionId(final.session_id);
+        setPhase(final.phase);
+        setMessages((m) => {
+          const copy = [...m];
+          const last = copy[copy.length - 1];
+          if (last && last.role === "assistant") {
+            copy[copy.length - 1] = {
+              role: "assistant",
+              content: final.reply,
+              agent: final.agent,
+              citations: final.citations,
+              confidence: final.confidence,
+              requires_handoff: final.requires_handoff,
+              phase: final.phase,
+              intent: final.intent ?? undefined,
+            } as any;
+          }
+          return copy;
+        });
+        setQuickReplies(final.quick_replies ?? []);
+      } catch (e2: any) {
+        setMessages((m) => {
+          const copy = [...m];
+          const last = copy[copy.length - 1];
+          const errMsg = `Ups, tuve un problema para conectar con el servidor. ${e2?.message ?? e?.message ?? ""}`;
+          if (last && last.role === "assistant" && !last.content) {
+            copy[copy.length - 1] = {
+              role: "assistant",
+              content: errMsg,
+              agent: "error",
+              confidence: 0,
+            };
+          } else {
+            copy.push({
+              role: "assistant",
+              content: errMsg,
+              agent: "error",
+              confidence: 0,
+            });
+          }
+          return copy;
+        });
+      }
     } finally {
       setLoading(false);
     }
