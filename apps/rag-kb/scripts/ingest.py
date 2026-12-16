@@ -171,9 +171,12 @@ def upsert_pgvector(chunks: List[Dict[str, Any]], embeddings: List[List[float]],
     conn.commit()
 
     for chunk, emb in zip(chunks, embeddings):
+        # NOW() explícito en el INSERT: en bases pre-existentes la columna
+        # indexed_at puede ser NOT NULL sin DEFAULT NOW(), lo que rompe el
+        # insert si lo omitimos.
         cur.execute("""
-            INSERT INTO kb_chunks (id, text, embedding, metadata, content_hash)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO kb_chunks (id, text, embedding, metadata, content_hash, indexed_at)
+            VALUES (%s, %s, %s, %s, %s, NOW())
             ON CONFLICT (id) DO UPDATE
                 SET text = EXCLUDED.text,
                     embedding = EXCLUDED.embedding,
