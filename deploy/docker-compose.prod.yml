@@ -13,6 +13,7 @@
 services:
   postgres:
     restart: always
+    mem_limit: 512m
     # El puerto 5432 NO se expone al host en prod: solo accesible desde la red Docker
     ports: []
     volumes:
@@ -25,6 +26,7 @@ services:
 
   api:
     restart: always
+    mem_limit: 900m
     environment:
       APP_ENV: production
       # LLM: Claude Haiku (Anthropic). Setear ANTHROPIC_API_KEY en .env.prod
@@ -51,6 +53,7 @@ services:
 
   web:
     restart: always
+    mem_limit: 400m
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_API_BASE: https://${DOMAIN}
@@ -64,13 +67,19 @@ services:
       retries: 3
       start_period: 30s
 
-  # Prometheus/Grafana: si los queremos, quedan sin puerto público
-  # (acceso vía SSH tunnel: ssh -L 3001:localhost:3001 user@vps)
+  # Prometheus/Grafana: OPCIONALES en prod. En CPX12 (2GB RAM) consumen
+  # ~400MB que podemos ahorrar. Quedan definidos pero NO arrancan por default
+  # (están bajo el profile "observability"). Para levantarlos manualmente:
+  #   docker compose --profile observability -f ... -f ... up -d prometheus grafana
+  # Grafana queda igual sin exposición pública (acceso via SSH tunnel:
+  #   ssh -L 3001:localhost:3001 upla@TU_IP_VPS → http://localhost:3001
   prometheus:
+    profiles: ["observability"]
     restart: always
-    ports: []  # Sin exposición pública
+    ports: []
 
   grafana:
+    profiles: ["observability"]
     restart: always
     ports:
       - "127.0.0.1:3001:3000"  # Solo localhost del VPS
