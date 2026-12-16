@@ -64,3 +64,5 @@ htmlcov/
 apps/data-gen/output/
 .pr-bodies/
 apps/api/test.db
+.pwa-preview/
+.icon-preview.png

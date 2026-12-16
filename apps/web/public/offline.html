@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sin conexión — UPLA Admisión AI</title>
+  <meta name="theme-color" content="#0063A8">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f2f7fc 0%, #e6f1f9 100%);
+      font-family: 'Montserrat', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #0f172a;
+    }
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 99, 168, 0.1);
+    }
+    .icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 1.5rem;
+      display: block;
+    }
+    h1 {
+      color: #003963;
+      font-size: 1.5rem;
+      margin: 0 0 0.75rem;
+      font-weight: 700;
+    }
+    p {
+      color: #334155;
+      line-height: 1.6;
+      margin: 0 0 1.75rem;
+      font-size: 0.95rem;
+    }
+    button {
+      background: #0063A8;
+      color: white;
+      border: none;
+      padding: 0.85rem 1.75rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease;
+      width: 100%;
+      max-width: 240px;
+    }
+    button:hover { background: #004d82; }
+    button:active { transform: scale(0.98); }
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.75rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    .footer strong {
+      color: #003963;
+      display: block;
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <img class="icon" src="/icons/icon-192.png" alt="UPLA Admisión AI">
+    <h1>Sin conexión a internet</h1>
+    <p>
+      No podemos cargar el contenido en este momento. Verifica tu conexión
+      y vuelve a intentar.
+    </p>
+    <button onclick="location.reload()" type="button">
+      Reintentar
+    </button>
+    <div class="footer">
+      <strong>PERÚ · HUANCAYO</strong>
+      Universidad Peruana Los Andes · Oficina de Admisión
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "UPLA Admisión AI",
+  "short_name": "UPLA Admisión",
+  "description": "Asistente conversacional del proceso de admisión de la Universidad Peruana Los Andes. Resuelve dudas, inscripciones, consulta de resultados y derivación a asesor humano, 24 horas al día, 7 días a la semana.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#0063A8",
+  "lang": "es-PE",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Iniciar conversación",
+      "short_name": "Chat",
+      "description": "Abre el chat del asistente directamente",
+      "url": "/chat",
+      "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192" }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
+}

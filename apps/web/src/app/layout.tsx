@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import Script from "next/script";
 import { UserMenu } from "@/components/auth/UserMenu";
 import "./globals.css";
 
@@ -22,13 +23,47 @@ export const metadata: Metadata = {
     "asistente virtual",
     "chatbot admisión",
     "Huancayo",
+    "PWA",
+    "aplicación móvil",
   ],
+  manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/upla-logo-iso.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icons/icon-512.png", type: "image/png", sizes: "512x512" },
     ],
-    shortcut: "/upla-logo-iso.png",
-    apple: "/upla-logo-iso.png",
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "UPLA Admisión",
+    statusBarStyle: "default",
+    startupImage: [
+      {
+        url: "/splash/splash-iphone-14.png",
+        media:
+          "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      {
+        url: "/splash/splash-iphone-se.png",
+        media:
+          "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)",
+      },
+      {
+        url: "/splash/splash-ipad-air.png",
+        media:
+          "(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2)",
+      },
+    ],
+  },
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
   },
   openGraph: {
     type: "website",
@@ -49,21 +84,36 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0063a8",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0063A8" },
+    { media: "(prefers-color-scheme: dark)", color: "#003963" },
+  ],
   width: "device-width",
   initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es-PE">
       <head>
+        {/* Google Fonts: Montserrat (tipografía institucional UPLA) */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap"
           rel="stylesheet"
         />
+
+        {/* Meta tags PWA iOS (complementan appleWebApp de metadata) */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="UPLA Admisión" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="application-name" content="UPLA Admisión AI" />
+        <meta name="msapplication-TileColor" content="#0063A8" />
+        <meta name="msapplication-tap-highlight" content="no" />
       </head>
       <body className="font-sans">
         <header className="border-b border-upla-ink-100 bg-white">
@@ -102,6 +152,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         {children}
+
+        {/* Registro del Service Worker PWA — solo en producción */}
+        <Script id="sw-register" strategy="afterInteractive">
+          {`
+            if ("serviceWorker" in navigator && window.location.protocol === "https:" || window.location.hostname === "localhost") {
+              window.addEventListener("load", function () {
+                navigator.serviceWorker
+                  .register("/sw.js", { scope: "/" })
+                  .then(function (reg) {
+                    console.log("[PWA] Service Worker registrado:", reg.scope);
+                  })
+                  .catch(function (err) {
+                    console.warn("[PWA] Registro del Service Worker falló:", err);
+                  });
+              });
+            }
+          `}
+        </Script>
       </body>
     </html>
   );
