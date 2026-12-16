@@ -202,6 +202,13 @@ def post_message_stream(
     )
 
     def event_generator():
+        # Heartbeat inmediato: fuerza a proxies (cloudflared, etc.) a vaciar
+        # su buffer y mandar el primer byte al cliente al toque. Sin esto, con
+        # agentes non-RAG (que no hacen streaming real) el cliente no ve nada
+        # hasta que el LLM termina (10-60s con Ollama local), y el timeout
+        # del primer chunk en el frontend dispara el fallback innecesariamente.
+        yield ": heartbeat\n\n"
+
         if in_special_flow:
             # Flujo especial: respuesta completa en un solo evento
             orch = Orchestrator(db)

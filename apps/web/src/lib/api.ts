@@ -98,13 +98,20 @@ export async function sendChatStream(
   },
   handlers: SendChatStreamHandlers = {},
 ): Promise<void> {
-  // Timeout agresivo del primer evento SSE. Si un proxy (cloudflared quick
-  // tunnel, nginx sin X-Accel-Buffering: no, etc.) buferea la respuesta, no
-  // llega nada al navegador hasta que el stream termina completo, lo que
-  // añade 30-45s de espera antes de que el fallback se dispare. Con este
-  // timeout, si no llegó el primer chunk en 5s, cancelamos y dejamos que
-  // ChatWindow caiga al endpoint no-streaming de inmediato.
-  const FIRST_CHUNK_TIMEOUT_MS = 5000;
+  // Timeout del primer evento SSE. Si un proxy (cloudflared quick tunnel,
+  // nginx sin X-Accel-Buffering: no, etc.) buferea la respuesta, no llega
+  // nada al navegador hasta que el stream termina completo. Con este
+  // timeout, si no llegó el primer chunk, cancelamos y dejamos que
+  // ChatWindow caiga al endpoint no-streaming.
+  //
+  // El valor tiene que superar el tiempo-al-primer-token del LLM configurado:
+  //   - Claude Haiku / GPT-4o-mini: <1s → 5s sobra
+  //   - Ollama local llama3.1:8b: 10-30s → necesita 15-20s
+  //   - Modelos grandes en hardware limitado: puede necesitar más
+  // Un valor demasiado bajo cancela streams sanos y duplica trabajo al
+  // disparar el fallback innecesariamente. 15s es razonable para la mayoría
+  // de stacks y aún detecta buffering de proxies (que no envía NADA nunca).
+  const FIRST_CHUNK_TIMEOUT_MS = 15000;
   const controller = new AbortController();
   let firstChunkReceived = false;
   const firstChunkTimer = setTimeout(() => {
@@ -157,6 +164,15 @@ export async function sendChatStream(
     }
     const { done, value } = read;
     if (done) break;
+
+    // Primer BYTE del stream recibido (puede ser heartbeat, comentario SSE o
+    // el primer evento real). Marca que el stream está vivo para evitar que
+    // el timeout del primer chunk dispare un fallback innecesario.
+    if (!firstChunkReceived) {
+      firstChunkReceived = true;
+      clearTimeout(firstChunkTimer);
+    }
+
     buffer += decoder.decode(value, { stream: true });
 
     // Procesar eventos completos — separados por "\n\n"
@@ -182,12 +198,6 @@ export async function sendChatStream(
         payload = JSON.parse(dataLines.join("\n"));
       } catch {
         continue;
-      }
-
-      // Marcar llegada del primer evento para desactivar el timeout
-      if (!firstChunkReceived) {
-        firstChunkReceived = true;
-        clearTimeout(firstChunkTimer);
       }
 
       if (event === "start") {
