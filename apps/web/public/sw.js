@@ -1,5 +1,5 @@
 // UPLA Admisión AI - Service Worker
-// Versión: v0.5.0-pwa
+// Versión: v0.5.1-pwa (bloque 2: botón instalar, /instalar, screenshots manifest)
 //
 // Estrategias de caché:
 //   - cache-first  para assets estáticos (/_next/static, /icons, /splash, fuentes)
@@ -9,7 +9,7 @@
 // Objetivo: ofrecer funcionalidad básica sin conexión sin sacrificar actualidad
 // de respuestas del asistente cuando hay internet.
 
-const CACHE_VERSION = "upla-pwa-v0.5.0";
+const CACHE_VERSION = "upla-pwa-v0.5.1";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 const OFFLINE_URL = "/offline.html";
