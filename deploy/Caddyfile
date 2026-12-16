@@ -1,0 +1,66 @@
+# UPLA Admisión AI — Caddyfile de producción
+# Instalar en /etc/caddy/Caddyfile en el VPS; Caddy gestiona HTTPS automático via Let's Encrypt.
+#
+# Reemplazar {DOMAIN} por el subdominio real (ej. upla-admision.duckdns.org)
+# antes de poner en producción. El provision.sh del repo lo hace automáticamente
+# leyendo $DOMAIN del .env.prod.
+
+{DOMAIN} {
+    # ==========================================================================
+    # ORDEN IMPORTA: /api/* PRIMERO (más específico), luego /* (catch-all).
+    # Caddy matchea por prefijo; si invertimos, /api/* nunca se evalúa.
+    # ==========================================================================
+
+    # Backend FastAPI — crítico que el flush_interval sea -1 para SSE
+    reverse_proxy /api/* localhost:8000 {
+        # flush_interval -1: envía al cliente cada byte apenas llega del upstream.
+        # Sin esto, Caddy bufferea respuestas chunked y rompe el streaming del chat.
+        flush_interval -1
+
+        # Timeouts generosos para LLM lentos. Si usamos Claude Haiku, los defaults
+        # bastan; si volvemos a Ollama local, necesitamos estos valores.
+        transport http {
+            response_header_timeout 120s
+            read_timeout 120s
+            write_timeout 120s
+        }
+    }
+
+    # Frontend Next.js standalone
+    reverse_proxy /* localhost:3000
+
+    # Security headers — alineados con buenas prácticas para PWA institucional
+    header {
+        # Forzar HTTPS 1 año; incluye subdominios futuros
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        # Anti-clickjacking, anti-MIME-sniffing
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        # Privacidad del Referer saliente (importante en contexto Ley 29733)
+        Referrer-Policy "strict-origin-when-cross-origin"
+        # No necesitamos cámara/micrófono/geo en admisión
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        # Service Worker debe tener control total del scope raíz
+        Service-Worker-Allowed "/"
+        # Ocultar versión de Caddy
+        -Server
+    }
+
+    # Compresión para todo lo que no sea SSE (Caddy ya evita comprimir text/event-stream)
+    encode gzip zstd
+
+    # Logs JSON estructurados para parseo posterior (jq, Grafana Loki)
+    log {
+        output file /var/log/caddy/upla-admision.log {
+            roll_size 100mb
+            roll_keep 7
+            roll_keep_for 30d
+        }
+        format json
+    }
+}
+
+# Redirigir www.{DOMAIN} → {DOMAIN} (opcional, si ese A record existe)
+www.{DOMAIN} {
+    redir https://{DOMAIN}{uri} permanent
+}

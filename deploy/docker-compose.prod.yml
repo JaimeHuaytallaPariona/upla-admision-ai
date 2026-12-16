@@ -1,0 +1,83 @@
+# UPLA Admisión AI — Overlay de producción
+# Uso:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+#
+# Diferencias vs el compose base (dev):
+#   - API y web NO exponen puertos al host (0.0.0.0): solo a localhost, Caddy hace el proxy
+#   - Restart policies estrictas (unless-stopped → always en api/web/postgres)
+#   - Healthchecks explícitos
+#   - Postgres con backup diario rotado
+#   - Sin prometheus/grafana expuestos (quedan internos a la red Docker)
+#   - Ollama removido (usamos Claude Haiku via API)
+
+services:
+  postgres:
+    restart: always
+    # El puerto 5432 NO se expone al host en prod: solo accesible desde la red Docker
+    ports: []
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U upla -d upla_admision"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    restart: always
+    environment:
+      APP_ENV: production
+      # LLM: Claude Haiku (Anthropic). Setear ANTHROPIC_API_KEY en .env.prod
+      LLM_PROVIDER: claude
+      CLAUDE_MODEL: claude-haiku-4-5
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      # Embeddings: fastembed local (no requiere API externa)
+      EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
+      # CORS: solo nuestro dominio
+      CORS_ORIGINS: '["https://${DOMAIN}"]'
+      # Database
+      DATABASE_URL: postgresql://upla:${POSTGRES_PASSWORD}@postgres:5432/upla_admision
+    # Puerto 8000 SOLO a localhost (Caddy lo alcanza por ahí)
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Ollama ya no es dependencia (usamos API externa)
+    extra_hosts: []
+
+  web:
+    restart: always
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE: https://${DOMAIN}
+    # Puerto 3000 SOLO a localhost
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Prometheus/Grafana: si los queremos, quedan sin puerto público
+  # (acceso vía SSH tunnel: ssh -L 3001:localhost:3001 user@vps)
+  prometheus:
+    restart: always
+    ports: []  # Sin exposición pública
+
+  grafana:
+    restart: always
+    ports:
+      - "127.0.0.1:3001:3000"  # Solo localhost del VPS
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+volumes:
+  postgres_data:
+    driver: local

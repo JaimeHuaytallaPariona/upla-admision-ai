@@ -66,3 +66,6 @@ apps/data-gen/output/
 apps/api/test.db
 .pwa-preview/
 .icon-preview.png
+
+# Env de producción — nunca commitear
+.env.prod
