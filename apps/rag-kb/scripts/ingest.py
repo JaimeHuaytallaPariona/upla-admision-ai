@@ -103,7 +103,9 @@ def generate_embeddings_local(texts: List[str]) -> List[List[float]]:
     try:
         from fastembed import TextEmbedding
         model = TextEmbedding(model_name=DEFAULT_EMBEDDING_MODEL)
-        return [list(e) for e in model.embed(texts)]
+        # .tolist() convierte np.ndarray -> List[float] nativo; list() dejaría
+        # numpy.float32 que psycopg2 no sabe mapear a pgvector.
+        return [e.tolist() if hasattr(e, "tolist") else list(e) for e in model.embed(texts)]
     except ImportError:
         from sentence_transformers import SentenceTransformer
         model = SentenceTransformer(DEFAULT_EMBEDDING_MODEL)
