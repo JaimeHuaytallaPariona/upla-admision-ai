@@ -219,7 +219,13 @@ def main():
             embs = embed_fn(texts)
 
             if args.store == "pgvector":
-                conn_str = os.environ["PGVECTOR_CONN"]
+                conn_str = os.environ.get("PGVECTOR_CONN") or os.environ.get("DATABASE_URL")
+                if not conn_str:
+                    raise RuntimeError(
+                        "Ni PGVECTOR_CONN ni DATABASE_URL están configurados. "
+                        "En el contenedor api de docker-compose se usa DATABASE_URL "
+                        "(ej. postgresql://upla:upla@postgres:5432/upla_admision)."
+                    )
                 upsert_pgvector(batch, embs, conn_str)
             elif args.store == "qdrant":
                 qdrant_url = os.environ.get("QDRANT_URL", "http://localhost:6333")
