@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { authClient, authFetch } from "@/lib/auth";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 
-const API_BASE = "http://localhost:8000/api/v1";
+const API_BASE = "/api";
 
 interface Overview {
   total_inscripciones: number;

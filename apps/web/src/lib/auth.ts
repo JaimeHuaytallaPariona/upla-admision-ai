@@ -1,7 +1,7 @@
 // Cliente de autenticacion — singleton con pub/sub + persistencia en localStorage.
 // Expone authFetch() que inyecta Authorization: Bearer <token> automaticamente.
 
-const API_BASE = "http://localhost:8000/api/v1";
+const API_BASE = "/api";
 const STORAGE_KEY = "upla.auth.v1";
 
 export type Role = "anonymous" | "postulante" | "staff" | "admin";
