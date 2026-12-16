@@ -37,12 +37,37 @@
       "purpose": "any"
     }
   ],
+  "screenshots": [
+    {
+      "src": "/icons/screenshot-mobile-540x1200.png",
+      "sizes": "540x1200",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "UPLA Admisión AI en móvil — landing con chat integrado"
+    },
+    {
+      "src": "/icons/screenshot-desktop-1280x720.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "UPLA Admisión AI en escritorio — hero con chat lado a lado"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Iniciar conversación",
       "short_name": "Chat",
       "description": "Abre el chat del asistente directamente",
       "url": "/chat",
+      "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192" }
+      ]
+    },
+    {
+      "name": "Instalar app",
+      "short_name": "Instalar",
+      "description": "Guía para instalar UPLA Admisión AI en tu dispositivo",
+      "url": "/instalar",
       "icons": [
         { "src": "/icons/icon-192.png", "sizes": "192x192" }
       ]

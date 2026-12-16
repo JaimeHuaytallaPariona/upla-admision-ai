@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { InstallPWAButton } from "@/components/pwa/InstallPWAButton";
 
 /**
  * Landing manual-compliant con el Manual de Marca UPLA.
@@ -78,6 +79,7 @@ export default function Home() {
                 >
                   Conoce nuestros principios
                 </a>
+                <InstallPWAButton variant="outline" className="!px-6 !py-3 !text-base !border-2" />
               </div>
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-upla-ink-500">
                 <span className="flex items-center gap-1.5">
