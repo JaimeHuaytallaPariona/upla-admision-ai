@@ -118,6 +118,7 @@ def upsert_pgvector(chunks: List[Dict[str, Any]], embeddings: List[List[float]],
     conn = psycopg2.connect(conn_str)
     cur = conn.cursor()
 
+    # 1) Crear tabla si no existe (con JSONB desde el inicio)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS kb_chunks (
             id TEXT PRIMARY KEY,
@@ -127,11 +128,45 @@ def upsert_pgvector(chunks: List[Dict[str, Any]], embeddings: List[List[float]],
             content_hash TEXT NOT NULL,
             indexed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
-        CREATE INDEX IF NOT EXISTS idx_kb_chunks_embedding
-            ON kb_chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists=100);
-        CREATE INDEX IF NOT EXISTS idx_kb_chunks_metadata
-            ON kb_chunks USING gin (metadata);
     """, (EMBEDDING_DIM,))
+
+    # 2) Migrar tipo de la columna metadata JSON -> JSONB si la tabla ya existía con JSON
+    #    (CREATE TABLE IF NOT EXISTS no modifica el tipo de columnas existentes).
+    #    GIN requiere jsonb; sin esto, el CREATE INDEX GIN falla con
+    #    "no default operator class for data type json".
+    cur.execute("""
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'kb_chunks'
+                  AND column_name = 'metadata'
+                  AND data_type = 'json'
+            ) THEN
+                ALTER TABLE kb_chunks ALTER COLUMN metadata TYPE JSONB USING metadata::jsonb;
+            END IF;
+        END $$;
+    """)
+    conn.commit()
+
+    # 3) Índices en savepoints independientes: si uno falla (ej. ya existe mal),
+    #    los demás siguen. Un savepoint evita abortar toda la transacción.
+    for sql, label in [
+        ("CREATE INDEX IF NOT EXISTS idx_kb_chunks_embedding "
+         "ON kb_chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists=100);",
+         "idx_kb_chunks_embedding"),
+        ("CREATE INDEX IF NOT EXISTS idx_kb_chunks_metadata "
+         "ON kb_chunks USING gin (metadata);",
+         "idx_kb_chunks_metadata"),
+    ]:
+        try:
+            cur.execute("SAVEPOINT sp_idx;")
+            cur.execute(sql)
+            cur.execute("RELEASE SAVEPOINT sp_idx;")
+        except Exception as e:
+            cur.execute("ROLLBACK TO SAVEPOINT sp_idx;")
+            log.warning(f"CREATE INDEX {label} falló (continúo sin él): {e}")
+    conn.commit()
 
     for chunk, emb in zip(chunks, embeddings):
         cur.execute("""
