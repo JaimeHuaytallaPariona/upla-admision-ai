@@ -98,18 +98,42 @@ export async function sendChatStream(
   },
   handlers: SendChatStreamHandlers = {},
 ): Promise<void> {
-  const r = await authFetch(`${API_BASE}/chat/stream`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      session_id: params.session_id ?? null,
-      message: params.message,
-      channel: params.channel ?? "web",
-      dni: params.dni ?? null,
-    }),
-  });
+  // Timeout agresivo del primer evento SSE. Si un proxy (cloudflared quick
+  // tunnel, nginx sin X-Accel-Buffering: no, etc.) buferea la respuesta, no
+  // llega nada al navegador hasta que el stream termina completo, lo que
+  // añade 30-45s de espera antes de que el fallback se dispare. Con este
+  // timeout, si no llegó el primer chunk en 5s, cancelamos y dejamos que
+  // ChatWindow caiga al endpoint no-streaming de inmediato.
+  const FIRST_CHUNK_TIMEOUT_MS = 5000;
+  const controller = new AbortController();
+  let firstChunkReceived = false;
+  const firstChunkTimer = setTimeout(() => {
+    if (!firstChunkReceived) controller.abort();
+  }, FIRST_CHUNK_TIMEOUT_MS);
+
+  let r: Response;
+  try {
+    r = await authFetch(`${API_BASE}/chat/stream`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        session_id: params.session_id ?? null,
+        message: params.message,
+        channel: params.channel ?? "web",
+        dni: params.dni ?? null,
+      }),
+      signal: controller.signal,
+    });
+  } catch (e: any) {
+    clearTimeout(firstChunkTimer);
+    if (e?.name === "AbortError") {
+      throw new Error("Stream timeout (sin primer chunk en 5s). Proxy posiblemente buferea SSE.");
+    }
+    throw e;
+  }
 
   if (!r.ok || !r.body) {
+    clearTimeout(firstChunkTimer);
     const errText = await r.text().catch(() => "");
     const err = new Error(`Stream API ${r.status}: ${errText.slice(0, 200)}`);
     handlers.onError?.(err);
@@ -121,7 +145,17 @@ export async function sendChatStream(
   let buffer = "";
 
   while (true) {
-    const { done, value } = await reader.read();
+    let read;
+    try {
+      read = await reader.read();
+    } catch (e: any) {
+      clearTimeout(firstChunkTimer);
+      if (e?.name === "AbortError" && !firstChunkReceived) {
+        throw new Error("Stream timeout (sin primer chunk en 5s). Proxy posiblemente buferea SSE.");
+      }
+      throw e;
+    }
+    const { done, value } = read;
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
 
@@ -148,6 +182,12 @@ export async function sendChatStream(
         payload = JSON.parse(dataLines.join("\n"));
       } catch {
         continue;
+      }
+
+      // Marcar llegada del primer evento para desactivar el timeout
+      if (!firstChunkReceived) {
+        firstChunkReceived = true;
+        clearTimeout(firstChunkTimer);
       }
 
       if (event === "start") {
