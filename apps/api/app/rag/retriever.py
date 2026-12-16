@@ -27,6 +27,7 @@ class Retriever:
         modalidad: str | None = None,
         canal: str | None = None,
         sensitivity_max: str = "public",
+        source_type: str | None = None,
     ) -> list[dict[str, Any]]:
         # Si el reranker esta ON, recupera top_k_retrieve (20) para rerankear
         # luego a top_k_final. Si esta OFF, pide directamente top_k.
@@ -62,6 +63,9 @@ class Retriever:
                 "(metadata::jsonb)->'canales_aplicables' ? 'todos')"
             )
             params["canal"] = canal
+        if source_type:
+            where.append("((metadata::jsonb)->>'source_type') = :source_type")
+            params["source_type"] = source_type
 
         where_sql = " AND ".join(where)
 

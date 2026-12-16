@@ -1,4 +1,17 @@
-"""Cronograma ficticio del próximo proceso de admisión UPLA 2027-I."""
+"""Cronograma ficticio del próximo proceso de admisión UPLA 2027-I.
+
+DEPRECATED (v0.5.2): La fuente de verdad del cronograma vive ahora en el RAG como
+chunks de source_type=calendario (ver apps/rag-kb/data/cronograma_chunks.jsonl)
+y se accede vía CalendarAgent. Este módulo se conserva únicamente como fallback
+del ExamAgent cuando responde sobre composición del examen. Será eliminado en v0.6.
+"""
+import warnings as _warnings
+_warnings.warn(
+    "app.mock.cronograma está deprecado. Usá CalendarAgent + RAG source_type=calendario.",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 
 CRONOGRAMA = {
     "proceso": "Proceso Ordinario 2027-I",

@@ -181,7 +181,7 @@ def main():
 
     data_dir = Path(__file__).parent.parent / "data"
     sources = (
-        [data_dir / "reglamento_chunks.jsonl", data_dir / "modalidades.jsonl", data_dir / "canales.jsonl"]
+        [data_dir / "reglamento_chunks.jsonl", data_dir / "modalidades.jsonl", data_dir / "canales.jsonl", data_dir / "cronograma_chunks.jsonl"]
         if args.all else [args.source]
     )
 

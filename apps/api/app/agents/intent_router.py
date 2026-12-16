@@ -95,7 +95,7 @@ INTENT_TO_AGENT = {
     "info_general": "rag",
     "modalidades": "rag",
     "canales": "exam",
-    "fechas": "rag",
+    "fechas": "calendar",
     "pago": "rag",
     "beca": "rag",
     "inscripcion": "inscription",

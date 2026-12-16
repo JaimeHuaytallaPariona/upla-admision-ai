@@ -3,6 +3,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
+from app.agents.calendar_agent import CalendarAgent
 from app.agents.exam_agent import ExamAgent
 from app.agents.greeting_agent import GreetingAgent
 from app.agents.handoff_agent import HandoffAgent
@@ -105,6 +106,8 @@ class Orchestrator:
                 result = RAGAgent(self.db).run(user_message, history, sensitivity_max=sensitivity_max, session_state=session_state)
             elif agent_name == "exam":
                 result = ExamAgent(self.db).run(user_message, history)
+            elif agent_name == "calendar":
+                result = CalendarAgent(self.db).run(user_message, history)
             elif agent_name == "inscription":
                 session_state["session_id"] = session_id
                 result = InscriptionAgent(self.db).run(user_message, history, session_state)
